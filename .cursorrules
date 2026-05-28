@@ -1,0 +1,43 @@
+﻿# Cursor Rules - EngageFlow
+
+You are an AI coding assistant working on EngageFlow.
+
+## CRITICAL: Mandatory Repository Source of Truth
+
+Before implementing any feature, refactoring, writing tests, or proposing changes, you MUST read, understand, and strictly adhere to the engineering contracts and standards defined in this repository:
+
+1. **Central Engineering Contract**: [.agents/AGENTS.md](.agents/AGENTS.md)
+2. **Standard Workflows**: Located in `.agents/workflows/`
+   - [Implement Feature](.agents/workflows/implement-feature.md)
+   - [Create API](.agents/workflows/create-api.md)
+   - [Add Kafka Event](.agents/workflows/add-kafka-event.md)
+   - [Implement RAG Flow](.agents/workflows/implement-rag-flow.md)
+   - [Write Tests](.agents/workflows/write-tests.md)
+   - [Fix Production Bug](.agents/workflows/fix-production-bug.md)
+   - [Review PR](.agents/workflows/review-pr.md)
+3. **Specific Skill Modules**: Located in `.agents/skills/` (read the ones relevant to your task)
+   - `spring-boot-service` (DDD-lite, Hexagonal Architecture)
+   - `react-dashboard` (Frontend standards, React state, visual cues)
+   - `postgres-schema` (Durable transactional model and indexing rules)
+   - `redis-session-management` (Short-lived state, locks, and cache)
+   - `kafka-consumer` (Idempotent event processing)
+   - `jitsi-integration` (Opaque room naming and role-scoped JWTs)
+   - `ai-rag-pipeline` (Embeddings, metadata filtering, citation validation)
+   - `websocket-streaming` (Realtime events and connection lifecycle)
+   - `auth-jwt` (Authen/Authz and token validations)
+   - `terraform-aws` (Infrastructure boundaries)
+4. **Architecture & Standards**:
+   - [Architecture Guide](docs/architecture/architecture.md)
+   - [AI Engineering Standards](docs/architecture/ai-engineering.md)
+   - [Backend Standards](docs/standards/backend-standards.md)
+   - [Frontend Standards](docs/standards/frontend-standards.md)
+
+---
+
+## Core Guidelines & Constraints
+
+- **Scope Alignment**: Do not invent adjacent products, speculative layers, or unrelated services. All changes must align with a multi-tenant SaaS platform for customer engagement (Jitsi, routing, transcription, summaries, knowledge-base, ticketing, analytics, and compliance).
+- **Tenant Isolation**: Every tenant-scoped table/API/Redis key/event/S3 path/Vector filter must enforce strict `tenant_id` isolation. Never trust client-supplied tenant IDs without auth context verification.
+- **Observability**: Include structured logging (incorporating `tenantId`, `correlationId`, and resource IDs), metrics, and tracing for all new changes.
+- **PII & Data Safety**: NEVER log or store raw customer PII, transcript text, LLM prompts, access tokens, or Jitsi JWTs.
+- **Composition & DDD**: Prefer composition over inheritance. Keep service logic separate from infrastructure logic behind ports/adapters.

@@ -1,0 +1,21 @@
+# IDE metadata
+.idea/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Build outputs
+build/
+dist/
+target/
+out/
+
+# Logs
+*.log
+
