@@ -37,14 +37,17 @@ public class SessionController {
     private final CreateCustomerSessionUseCase createCustomerSessionUseCase;
     private final GetEngagementSessionUseCase getEngagementSessionUseCase;
     private final JoinEngagementSessionUseCase joinEngagementSessionUseCase;
+    private final com.cx.session.application.port.in.GenerateJitsiJoinInfoUseCase generateJitsiJoinInfoUseCase;
 
     public SessionController(
             CreateCustomerSessionUseCase createCustomerSessionUseCase,
             GetEngagementSessionUseCase getEngagementSessionUseCase,
-            JoinEngagementSessionUseCase joinEngagementSessionUseCase) {
+            JoinEngagementSessionUseCase joinEngagementSessionUseCase,
+            com.cx.session.application.port.in.GenerateJitsiJoinInfoUseCase generateJitsiJoinInfoUseCase) {
         this.createCustomerSessionUseCase = createCustomerSessionUseCase;
         this.getEngagementSessionUseCase = getEngagementSessionUseCase;
         this.joinEngagementSessionUseCase = joinEngagementSessionUseCase;
+        this.generateJitsiJoinInfoUseCase = generateJitsiJoinInfoUseCase;
     }
 
     @PostMapping
@@ -134,6 +137,41 @@ public class SessionController {
         return ResponseEntity.ok(mapToResponse(session));
     }
 
+    @PostMapping("/{id}/jitsi/join-info")
+    @Operation(
+            summary = "Generate Jitsi join credentials",
+            description = "Signs a secure, tenant-isolated Jitsi token and returns connection details for a participant.",
+            parameters = {
+                @Parameter(name = "X-Tenant-Id", in = ParameterIn.HEADER, required = true, description = "UUID identifying the tenant organization context"),
+                @Parameter(name = "id", in = ParameterIn.PATH, required = true, description = "UUID identifying the engagement session")
+            },
+            responses = {
+                @ApiResponse(responseCode = "200", description = "Credentials successfully generated",
+                        content = @Content(schema = @Schema(implementation = com.cx.session.application.port.in.JitsiJoinInfoResponse.class))),
+                @ApiResponse(responseCode = "404", description = "Session not found"),
+                @ApiResponse(responseCode = "400", description = "Invalid request or validation failure")
+            }
+    )
+    public ResponseEntity<com.cx.session.application.port.in.JitsiJoinInfoResponse> generateJitsiJoinInfo(
+            @PathVariable(name = "id") UUID id,
+            @Valid @RequestBody GenerateJitsiJoinInfoRequest request) {
+
+        TenantId tenantId = TenantContext.requireTenantId();
+
+        com.cx.session.application.command.GenerateJitsiJoinInfoCommand command = 
+                new com.cx.session.application.command.GenerateJitsiJoinInfoCommand(
+                        tenantId,
+                        new SessionId(id),
+                        request.participantId(),
+                        request.role(),
+                        request.displayName()
+                );
+
+        com.cx.session.application.port.in.JitsiJoinInfoResponse response = 
+                generateJitsiJoinInfoUseCase.generateJoinInfo(command);
+        return ResponseEntity.ok(response);
+    }
+
     private SessionResponse mapToResponse(EngagementSession session) {
         List<ParticipantResponse> participants = session.getParticipants().stream()
                 .map(p -> new ParticipantResponse(
@@ -174,6 +212,12 @@ public class SessionController {
     public record JoinSessionRequest(
             @NotNull UUID participantId,
             @NotNull ParticipantRole role
+    ) {}
+
+    public record GenerateJitsiJoinInfoRequest(
+            @NotNull UUID participantId,
+            @NotNull ParticipantRole role,
+            @NotBlank String displayName
     ) {}
 
     public record ParticipantResponse(

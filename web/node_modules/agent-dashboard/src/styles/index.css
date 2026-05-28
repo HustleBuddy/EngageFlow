@@ -1,0 +1,148 @@
+/**
+ * Agent Dashboard CSS entry point.
+ *
+ * Imports Tailwind CSS layers and defines custom animations
+ * and glassmorphic utility classes used across the workspace.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* === Base layer overrides === */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: hsl(222.2, 84%, 4.9%);
+    color: hsl(210, 20%, 98%);
+    line-height: 1.5;
+  }
+
+  /* Accessible focus styles */
+  :focus-visible {
+    outline: 2px solid hsl(263.4, 70%, 50.4%);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Remove default button styles */
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  /* Smooth scrolling */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* === Component layer === */
+@layer components {
+  /* Glassmorphic card */
+  .glass-card {
+    @apply bg-card backdrop-blur-glass border border-card-border rounded-xl shadow-glass;
+  }
+
+  .glass-card-hover {
+    @apply glass-card hover:bg-card-active hover:border-card-border-active transition-all duration-300;
+  }
+
+  /* Primary gradient glow button */
+  .btn-glow {
+    @apply px-6 py-3 rounded-lg font-semibold text-primary-foreground
+           bg-gradient-to-br from-primary to-purple-500
+           shadow-glow transition-all duration-300
+           hover:shadow-glow-strong hover:scale-[1.02]
+           focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:shadow-glow;
+  }
+
+  /* Secondary / outline button */
+  .btn-outline {
+    @apply px-4 py-2 rounded-lg font-medium
+           bg-transparent border border-card-border text-muted
+           transition-all duration-300
+           hover:border-card-border-active hover:text-primary-foreground
+           focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  /* Danger button */
+  .btn-danger {
+    @apply px-4 py-2 rounded-lg font-medium text-white
+           bg-destructive/80 border border-destructive/20
+           transition-all duration-300
+           hover:bg-destructive hover:shadow-lg
+           focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  /* Form input */
+  .input-field {
+    @apply w-full px-3.5 py-2.5 rounded-md
+           bg-input border border-input-border text-primary-foreground
+           placeholder:text-muted-foreground
+           transition-all duration-150
+           focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none;
+  }
+
+  /* Status badge */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
+  }
+
+  .badge-success {
+    @apply badge bg-success/20 text-success;
+  }
+
+  .badge-warning {
+    @apply badge bg-warning/20 text-warning;
+  }
+
+  .badge-error {
+    @apply badge bg-destructive/20 text-destructive;
+  }
+
+  .badge-info {
+    @apply badge bg-info/20 text-info;
+  }
+
+  .badge-neutral {
+    @apply badge bg-muted/20 text-muted;
+  }
+}
+
+/* === Utility layer === */
+@layer utilities {
+  /* Gradient text */
+  .text-gradient {
+    @apply bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent;
+  }
+
+  /* Subtle shimmer loading effect */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.05) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    background-size: 200% 100%;
+    @apply animate-shimmer;
+  }
+}

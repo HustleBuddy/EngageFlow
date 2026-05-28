@@ -1,54 +1,42 @@
-export type RequestOptions = {
-  method?: "GET" | "POST" | "PUT" | "DELETE";
-  headers?: Record<string, string>;
-  body?: unknown;
-  idempotencyKey?: string;
-};
+/**
+ * EngageFlow API Client Package
+ *
+ * Provides a typed, observable HTTP client for all frontend applications.
+ * Includes correlation ID tracking, idempotency support, retry logic for
+ * transient errors, and structured error handling.
+ *
+ * @example
+ * ```ts
+ * import { ApiClient, isTransientApiError, type ApiClientConfig } from 'api-client';
+ *
+ * const client = new ApiClient({
+ *   baseUrl: 'http://localhost:8080',
+ *   onRequest: ({ path, init }) => {
+ *     init.headers = { ...init.headers, 'Authorization': `Bearer ${token}` };
+ *     return init;
+ *   },
+ * });
+ *
+ * const session = await client.post('/api/v1/sessions', payload, {
+ *   idempotencyKey: crypto.randomUUID(),
+ * });
+ * ```
+ */
 
-export class ApiClient {
-  private finalBaseUrl: string;
+// Client
+export { ApiClient } from './client';
 
-  constructor(baseUrl: string = "http://localhost:8080") {
-    this.finalBaseUrl = baseUrl;
-  }
+// Errors
+export { ApiError, isApiError, isTransientApiError, createNetworkError } from './errors';
 
-  public async request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-    const correlationId = crypto.randomUUID();
-    const finalHeaders: Record<string, string> = {
-      "Content-Type": "application/json",
-      "X-Correlation-Id": correlationId,
-      ...options.headers
-    };
+// Types
+export type {
+  HttpMethod,
+  RetryConfig,
+  RequestOptions,
+  ApiErrorResponse,
+  PaginatedResponse,
+  ApiClientConfig,
+} from './types';
 
-    if (options.idempotencyKey) {
-      finalHeaders["Idempotency-Key"] = options.idempotencyKey;
-    }
-
-    const response = await fetch(`${this.finalBaseUrl}${path}`, {
-      method: options.method || "GET",
-      headers: finalHeaders,
-      body: options.body ? JSON.stringify(options.body) : undefined
-    });
-
-    if (!response.ok) {
-      const errorJson = await response.json().catch(() => ({}));
-      throw {
-        status: response.status,
-        correlationId,
-        error: errorJson.error || { code: "HTTP_ERROR", message: "Request failed" }
-      };
-    }
-
-    return response.json() as Promise<T>;
-  }
-
-  public get<T>(path: string, headers?: Record<string, string>): Promise<T> {
-    return this.request<T>(path, { method: "GET", headers });
-  }
-
-  public post<T>(path: string, body: unknown, headers?: Record<string, string>, idempotencyKey?: string): Promise<T> {
-    return this.request<T>(path, { method: "POST", body, headers, idempotencyKey });
-  }
-}
-
-export const apiClient = new ApiClient();
+export { TRANSIENT_STATUS_CODES, DEFAULT_RETRY_CONFIG } from './types';

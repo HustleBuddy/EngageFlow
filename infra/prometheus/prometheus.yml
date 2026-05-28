@@ -1,23 +1,27 @@
 global:
-  scrape_interval: 15s
-  evaluation_interval: 15s
+  scrape_interval: 10s      # Reduce scrape interval for quick local feedback
+  evaluation_interval: 10s
 
 scrape_configs:
+  # Self metrics
   - job_name: 'prometheus'
     static_configs:
       - targets: ['localhost:9090']
 
+  # API Gateway metrics
+  - job_name: 'api-gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['api-gateway:8080']
+
+  # Auth Service metrics
+  - job_name: 'auth-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['auth-service:8081']
+
+  # Session Service metrics
   - job_name: 'session-service'
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['session-service:8080']
-
-  - job_name: 'jitsi-control-service'
-    metrics_path: '/actuator/prometheus'
-    static_configs:
-      - targets: ['jitsi-control-service:8081']
-
-  - job_name: 'ai-orchestrator'
-    metrics_path: '/actuator/prometheus'
-    static_configs:
-      - targets: ['ai-orchestrator:8082']
+      - targets: ['session-service:8082']

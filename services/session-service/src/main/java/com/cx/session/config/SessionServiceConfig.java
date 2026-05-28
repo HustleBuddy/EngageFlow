@@ -40,6 +40,14 @@ public class SessionServiceConfig {
     }
 
     @Bean
+    public com.cx.session.application.port.in.GenerateJitsiJoinInfoUseCase generateJitsiJoinInfoUseCase(
+            EngagementSessionRepositoryPort repositoryPort,
+            SessionCachePort cachePort,
+            com.cx.session.adapter.out.jitsi.JitsiJwtService jitsiJwtService) {
+        return new com.cx.session.application.usecase.GenerateJitsiJoinInfoService(repositoryPort, cachePort, jitsiJwtService);
+    }
+
+    @Bean
     public FilterRegistrationBean<CorrelationFilter> correlationFilter() {
         FilterRegistrationBean<CorrelationFilter> registrationBean = new FilterRegistrationBean<>();
         registrationBean.setFilter(new CorrelationFilter());
