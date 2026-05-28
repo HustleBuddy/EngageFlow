@@ -1,0 +1,152 @@
+name: EngageFlow Continuous Integration
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 1. Formatting & Code Quality Checks
+  quality-check:
+    name: Code Quality & Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-size: '20'
+          cache: 'npm'
+          cache-dependency-path: '**/package-lock.json'
+        continue-on-error: true
+
+      # Check files formatting using Prettier if config is present
+      - name: Verify Code Formatting
+        run: |
+          if [ -f "package.json" ] && grep -q "format" package.json; then
+            npm ci
+            npm run format:check
+          else
+            echo "Prettier formatting check skipped (no package.json or format script found)."
+          fi
+        shell: bash
+
+  # 2. Backend CI Pipeline (Java / Spring Boot)
+  backend-ci:
+    name: Backend Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'gradle'
+        continue-on-error: true
+
+      # Build and test java projects dynamically if build.gradle or pom.xml is found
+      - name: Discover and Build Spring Boot Services
+        run: |
+          echo "Scanning for Spring Boot build files..."
+          GRADLE_FILES=$(find . -name "build.gradle" -o -name "build.gradle.kts")
+          POM_FILES=$(find . -name "pom.xml")
+          
+          if [ -n "$GRADLE_FILES" ]; then
+            echo "Found Gradle projects. Running build and tests..."
+            # Check if gradlew wrapper exists at root or in directories
+            if [ -f "./gradlew" ]; then
+              chmod +x ./gradlew
+              ./gradlew build test
+            else
+              gradle build test
+            fi
+          elif [ -n "$POM_FILES" ]; then
+            echo "Found Maven projects. Running build and tests..."
+            if [ -f "./mvnw" ]; then
+              chmod +x ./mvnw
+              ./mvnw clean verify
+            else
+              mvn clean verify
+            fi
+          else
+            echo "No Java/Spring Boot project configurations detected in workspace. Skipping backend build."
+          fi
+        shell: bash
+
+  # 3. Frontend CI Pipeline (React / TypeScript)
+  frontend-ci:
+    name: Frontend Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: '**/package-lock.json'
+        continue-on-error: true
+
+      # Build, lint and test React projects dynamically if package.json is found
+      - name: Discover and Build Web Apps
+        run: |
+          echo "Scanning for Node.js web applications..."
+          PACKAGE_JSONS=$(find . -name "package.json" -not -path "*/node_modules/*")
+          
+          if [ -n "$PACKAGE_JSONS" ]; then
+            for pkg in $PACKAGE_JSONS; do
+              dir=$(dirname "$pkg")
+              echo "Building Node.js app in directory: $dir"
+              cd "$dir"
+              npm ci
+              
+              # Run linting check if present
+              if grep -q "lint" package.json; then
+                npm run lint
+              fi
+              
+              # Run test suite if present
+              if grep -q "test" package.json; then
+                npm run test -- --watchAll=false --passWithNoTests
+              fi
+              
+              # Run build command if present
+              if grep -q "build" package.json; then
+                npm run build
+              fi
+              cd - > /dev/null
+            done
+          else
+            echo "No package.json web projects detected in workspace. Skipping frontend build."
+          fi
+        shell: bash
+
+  # 4. Dependency Vulnerability & Security Scanning
+  security-scan:
+    name: Security & Dependency Scanning
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Runs Aqua Security Trivy to scan filesystems, lockfiles, and configs for vulnerabilities
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '0' # Keep warning/informational in PR reviews without blocking developer flows immediately

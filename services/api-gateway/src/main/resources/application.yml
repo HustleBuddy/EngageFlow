@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # Route to Auth Service
+        - id: auth-service-route
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/auth/**
+          filters:
+            - PreserveHostHeader
+
+        # Route to Session Service
+        - id: session-service-route
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/v1/sessions/**
+          filters:
+            - PreserveHostHeader
+
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud.gateway: INFO
+    org.springframework.web.reactive.function.client.ExchangeFunctions: TRACE
