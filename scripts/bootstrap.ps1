@@ -17,16 +17,11 @@ function Test-CommandExists {
     
     $exists = Get-Command $Command -ErrorAction SilentlyContinue
     if ($exists) {
-        # Try to get version
-        $versionInfo = ""
-        try {
-            $versionInfo = & $Command --version 2>&1 | Select-Object -First 1
-        } catch {}
-        Write-Host "  [✓] $Name is installed: $versionInfo" -ForegroundColor Green
+        Write-Host "  [OK] $Name is installed." -ForegroundColor Green
         return $true
     } else {
         if ($Required) {
-            Write-Host "  [✗] $Name is REQUIRED but was not found." -ForegroundColor Red
+            Write-Host "  [FAIL] $Name is REQUIRED but was not found." -ForegroundColor Red
             return $false
         } else {
             Write-Host "  [!] $Name is optional but recommended." -ForegroundColor Yellow
@@ -38,11 +33,11 @@ function Test-CommandExists {
 Write-Host "`n[1/4] Verifying local development tools..." -ForegroundColor Cyan
 $failed = $false
 
-if (-not (Test-CommandExists -Command "docker" -Name "Docker CLI" -Required $true)) { $failed = $true }
-if (-not (Test-CommandExists -Command "docker-compose" -Name "Docker Compose CLI" -Required $true)) { $failed = $true }
-if (-not (Test-CommandExists -Command "java" -Name "Java Development Kit (21+)" -Required $true)) { $failed = $true }
-if (-not (Test-CommandExists -Command "mvn" -Name "Apache Maven Build Tool" -Required $true)) { $failed = $true }
-Test-CommandExists -Command "node" -Name "Node.js (for web apps)" -Required $false | Out-Null
+if (-not (Test-CommandExists -Command "docker" -Name 'Docker CLI' -Required $true)) { $failed = $true }
+if (-not (Test-CommandExists -Command "docker-compose" -Name 'Docker Compose CLI' -Required $true)) { $failed = $true }
+if (-not (Test-CommandExists -Command "java" -Name 'Java Development Kit' -Required $true)) { $failed = $true }
+if (-not (Test-CommandExists -Command "mvn" -Name 'Apache Maven Build Tool' -Required $true)) { $failed = $true }
+Test-CommandExists -Command "node" -Name 'Node.js' -Required $false | Out-Null
 
 if ($failed) {
     Write-Host "`nError: One or more required tools are missing. Please install them and try again." -ForegroundColor Red
@@ -56,9 +51,9 @@ $envExample = Join-Path $PSScriptRoot "..\.env.example"
 if (-not (Test-Path $envFile)) {
     Write-Host "  Creating local .env file from template..." -ForegroundColor Yellow
     Copy-Item $envExample $envFile
-    Write-Host "  [✓] .env file generated successfully." -ForegroundColor Green
+    Write-Host "  [OK] .env file generated successfully." -ForegroundColor Green
 } else {
-    Write-Host "  [✓] .env file already exists. Skipping creation to preserve custom edits." -ForegroundColor Green
+    Write-Host "  [OK] .env file already exists. Skipping creation to preserve custom edits." -ForegroundColor Green
 }
 
 Write-Host "`n[3/4] Compiling Java Services (Maven Packaging)..." -ForegroundColor Cyan
@@ -67,7 +62,7 @@ Write-Host "Running Maven compilation to generate executable JAR artifacts. This
 $mavenProcess = Start-Process mvn -ArgumentList "clean package -DskipTests" -WorkingDirectory (Resolve-Path "$PSScriptRoot\..").Path -NoNewWindow -PassThru -Wait
 
 if ($mavenProcess.ExitCode -eq 0) {
-    Write-Host "  [✓] Maven packaging completed successfully." -ForegroundColor Green
+    Write-Host "  [OK] Maven packaging completed successfully." -ForegroundColor Green
 } else {
     Write-Host "`nError: Maven compilation failed with exit code $($mavenProcess.ExitCode). Please check the logs above." -ForegroundColor Red
     exit 1

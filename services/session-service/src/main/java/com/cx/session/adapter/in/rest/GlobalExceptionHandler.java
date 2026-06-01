@@ -4,6 +4,8 @@ import com.cx.shared.kernel.exception.*;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
     private static final String CORRELATION_ID_MDC = "correlationId";
 
     @ExceptionHandler(BusinessException.class)
@@ -47,10 +50,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorEnvelope> handleGenericException(Exception ex) {
+        String correlationId = getCorrelationId();
+        log.error("Unhandled exception. CorrelationId: {}. Type: {}. Message: {}",
+                correlationId, ex.getClass().getName(), ex.getMessage(), ex);
         ErrorEnvelope envelope = new ErrorEnvelope(new ErrorDetail(
                 "INTERNAL_SERVER_ERROR",
                 "An unexpected internal error occurred.",
-                getCorrelationId(),
+                correlationId,
                 Map.of()
         ));
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(envelope);

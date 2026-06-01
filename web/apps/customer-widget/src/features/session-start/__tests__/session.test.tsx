@@ -217,7 +217,7 @@ describe('Session Start Feature', () => {
         expect(mockClient.post).toHaveBeenCalledWith(
           '/api/v1/sessions',
           expect.objectContaining({
-            customerId: 'CUST-777',
+            customerId: '52b7a6dd-aaaa-4aaa-aaaa-aaaaaaaaaaaa',
             sessionType: 'AUDIO',
             channel: 'WEB',
             consentRecording: true,

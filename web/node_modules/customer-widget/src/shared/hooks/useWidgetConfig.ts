@@ -36,10 +36,11 @@ declare global {
 /** Default configuration for local development. */
 const DEV_DEFAULTS: WidgetInitConfig = {
   tenantId: '8d0938f0-9e33-4fd5-b742-0ecb75fd8538',
-  apiBaseUrl: '/api',
+  apiBaseUrl: '',
   wsBaseUrl: 'ws://localhost:8080/ws',
   entryPoint: 'WEB_WIDGET',
   customerDisplayName: 'Customer',
+  entryToken: 'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJjdXN0b21lciIsInRlbmFudElkIjoiOGQwOTM4ZjAtOWUzMy00ZmQ1LWI3NDItMGVjYjc1ZmQ4NTM4Iiwicm9sZXMiOlsiQ1VTVE9NRVIiXSwiaWF0IjoxNzc5OTcyNzk5LCJleHAiOjQ5MzM1NzI3OTl9.2jh7hGDk8UcIJwW3v2Y7b7YAQCt_GnhoE0MykBTmV1ThP4htz8-YcD31aIyLu7UH9oAk5U7WtdaSWVqyQiT1qg',
 };
 
 /**

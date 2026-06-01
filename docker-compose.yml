@@ -12,7 +12,7 @@ services:
       POSTGRES_PASSWORD: engageflow_secure_password
       POSTGRES_DB: engageflow_db
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -100,7 +100,7 @@ services:
       - minio_data:/data
     command: server /data --console-address ":9001"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "mc", "ready", "local"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -108,7 +108,7 @@ services:
       - engageflow-network
 
   minio-init:
-    image: minio/mc:RELEASE.2023-11-20T23-41-03Z
+    image: minio/mc:latest
     container_name: engageflow-minio-init
     depends_on:
       minio:

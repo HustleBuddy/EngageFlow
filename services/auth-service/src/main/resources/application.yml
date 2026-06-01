@@ -4,6 +4,11 @@ server:
 spring:
   application:
     name: auth-service
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: "0"
+    table: flyway_schema_history_auth
 
 # Configure custom security rules and actuator endpoints
 management:

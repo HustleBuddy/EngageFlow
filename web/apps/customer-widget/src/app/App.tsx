@@ -63,7 +63,7 @@ export default function App() {
         if (flowState === 'WAITING_FOR_ROUTING' && !joinMutation.isPending && !joinMutation.data) {
           joinMutation.mutate({
             sessionId: sessionData.id,
-            participantId: config.customerDisplayName ?? 'customer',
+            participantId: sessionData.customerId,
           });
         }
         break;

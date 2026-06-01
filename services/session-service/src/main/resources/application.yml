@@ -22,7 +22,9 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
+    baseline-version: "0"
     clean-disabled: ${FLYWAY_CLEAN_DISABLED:true}
+    table: flyway_schema_history_session
 
 management:
   endpoints:

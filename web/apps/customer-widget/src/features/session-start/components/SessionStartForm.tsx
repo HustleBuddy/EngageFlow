@@ -18,6 +18,18 @@ type SessionStartFormProps = {
   readonly customerId?: string;
 };
 
+const isUuid = (val: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
+
+const toUuid = (val: string) => {
+  if (isUuid(val)) return val;
+  let hash = 0;
+  for (let i = 0; i < val.length; i++) {
+    hash = val.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hex = Math.abs(hash).toString(16).padEnd(32, 'a');
+  return `${hex.substring(0, 8)}-${hex.substring(8, 12)}-4${hex.substring(12, 15)}-a${hex.substring(15, 18)}-${hex.substring(18, 30)}`;
+};
+
 export function SessionStartForm({ client, tenantId, customerId }: SessionStartFormProps) {
   const [customerRef, setCustomerRef] = useState(customerId ?? '');
   const [sessionType, setSessionType] = useState<SessionType>('VIDEO');
@@ -29,7 +41,7 @@ export function SessionStartForm({ client, tenantId, customerId }: SessionStartF
     if (!customerRef.trim()) return;
 
     createSession.mutate({
-      customerId: customerRef.trim(),
+      customerId: toUuid(customerRef.trim()),
       sessionType,
       channel: 'WEB',
       consentRecording: recordingConsent,

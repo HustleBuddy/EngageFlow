@@ -25,25 +25,28 @@ public class GetEngagementSessionService implements GetEngagementSessionUseCase 
     public EngagementSession getSession(TenantId tenantId, SessionId id) {
         log.debug("Retrieving session: {} for tenant: {}", id, tenantId);
 
-        // Read-aside Caching
-        return cachePort.get(tenantId, id)
-                .map(session -> {
-                    log.debug("Cache hit for session: {}", id);
-                    return session;
-                })
-                .orElseGet(() -> {
-                    log.debug("Cache miss for session: {}. Querying database.", id);
-                    EngagementSession dbSession = repositoryPort.findById(tenantId, id)
-                            .orElseThrow(() -> new ResourceNotFoundException("EngagementSession", id.value().toString()));
-                    
-                    // Backfill cache
-                    try {
-                        cachePort.put(dbSession);
-                    } catch (Exception e) {
-                        log.warn("Failed to backfill session {} into Redis cache: {}", id, e.getMessage());
-                    }
-                    
-                    return dbSession;
-                });
+        // Read-aside Caching — cache failures must not break reads
+        try {
+            var cached = cachePort.get(tenantId, id);
+            if (cached.isPresent()) {
+                log.debug("Cache hit for session: {}", id);
+                return cached.get();
+            }
+        } catch (Exception e) {
+            log.warn("Redis cache read failed for session {}. Falling through to database. Error: {}", id, e.getMessage());
+        }
+
+        log.debug("Cache miss for session: {}. Querying database.", id);
+        EngagementSession dbSession = repositoryPort.findById(tenantId, id)
+                .orElseThrow(() -> new ResourceNotFoundException("EngagementSession", id.value().toString()));
+
+        // Backfill cache
+        try {
+            cachePort.put(dbSession);
+        } catch (Exception e) {
+            log.warn("Failed to backfill session {} into Redis cache: {}", id, e.getMessage());
+        }
+
+        return dbSession;
     }
 }
