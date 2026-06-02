@@ -1,91 +1,118 @@
-# Requirements: EngageFlow Phase 2
+# Requirements: EngageFlow v2.0 AI Intelligence Layer
 
 **Defined:** 2026-06-02
-**Core Value:** Provide a seamless, durable business record for every customer call engagement with live assistance, transcription, and post-call summaries.
-
-## v1 Requirements
-
-### 1. Recording Infrastructure
-- [ ] **RECD-01**: User can start a session recording via `POST /sessions/{id}/recording/start`.
-- [ ] **RECD-02**: User can stop a session recording via `POST /sessions/{id}/recording/stop`.
-- [ ] **RECD-03**: User can query all recordings for an engagement session via `GET /sessions/{id}/recordings`.
-- [ ] **RECD-04**: System persists recording metadata in PostgreSQL `recordings` table (attributes: id, tenant_id, session_id, recording_url, duration, status, created_at).
-- [ ] **RECD-05**: System stores call recording MP4 files securely in tenant-scoped object storage (MinIO `cx-recordings` bucket).
-
-### 2. Transcript Pipeline
-- [ ] **TRNS-01**: System ingests audio streaming chunks and converts them to text segments using Deepgram, OpenAI, or AssemblyAI.
-- [ ] **TRNS-02**: System persists transcript segments to PostgreSQL `transcripts` table at segment-level (attributes: id, tenant_id, session_id, speaker, text, start_time, end_time, confidence).
-- [ ] **TRNS-03**: System accepts transcript segments via `POST /transcripts/events` endpoint.
-- [ ] **TRNS-04**: User can fetch the full transcript of a session via `GET /sessions/{id}/transcript`.
-
-### 3. Transcript Viewer (Agent Dashboard)
-- [ ] **VIEW-01**: Agent Dashboard displays a dedicated Transcript Panel inside the Active Call workspace.
-- [ ] **VIEW-02**: Transcript Panel supports real-time transcript updates streaming via WebSockets/SSE.
-- [ ] **VIEW-03**: Transcript Panel displays speaker separation (CUSTOMER, AGENT, AI_BOT, SYSTEM) with session timeline tags.
-- [ ] **VIEW-04**: Agent can search transcript text by keyword.
-- [ ] **VIEW-05**: Agent can download the finalized transcript in a standard format (TXT/JSON).
-
-### 4. AI Summary Service
-- [ ] **AISM-01**: System introduces `ai-summary-service` to process completed session transcripts.
-- [ ] **AISM-02**: AI Summary Service processes transcripts and generates a structured JSON summary (attributes: summary, customerIssue, sentiment, actionItems, followUpRequired).
-- [ ] **AISM-03**: AI Summary Service correctly extracts customer sentiment and primary issue classification.
-- [ ] **AISM-04**: AI Summary Service extracts concrete action items and labels follow-up requirements.
-
-### 5. Event-Driven Kafka Foundation
-- [ ] **EVNT-01**: System publishes and consumes Kafka events for session lifecycle states: `session.created`, `session.started`, and `session.completed`.
-- [ ] **EVNT-02**: System publishes and consumes Kafka events for recording lifecycle states: `recording.started` and `recording.completed`.
-- [ ] **EVNT-03**: System publishes and consumes Kafka events for AI processing completions: `transcript.generated` and `summary.generated`.
-
-### 6. Analytics Foundation
-- [ ] **ANLT-01**: System aggregates core session metrics: total sessions count, completed sessions count, and average session duration.
-- [ ] **ANLT-02**: System calculates performance KPIs: transcript coverage rate, recording success rate, and summary generation rate.
-- [ ] **ANLT-03**: Agent Dashboard displays metrics inside a visual Analytics Dashboard.
+**Core Value:** Provide a seamless, durable business record for every customer call engagement with real-time AI assistance, streaming transcription, and automated summaries.
 
 ## v2 Requirements
-- **WHSP-01**: Transition to self-hosted speech models (Whisper/WhisperX/NeMo) for transcription to eliminate external API costs.
-- **SYNC-01**: Auto-synchronize finalized AI summaries and ticketing statuses directly to external CRMs (Salesforce/HubSpot).
+
+### 1. Knowledge Base & RAG
+
+- [ ] **KB-01**: User can upload documents (PDF, TXT, DOCX) to the knowledge base via `POST /kb/documents`
+- [ ] **KB-02**: System parses uploaded documents into chunks with configurable chunk size and overlap
+- [ ] **KB-03**: System generates embeddings for document chunks via OpenAI text-embedding-3-small
+- [ ] **KB-04**: System stores document chunk embeddings in PostgreSQL pgvector with tenant isolation
+- [ ] **KB-05**: User can search the knowledge base via `POST /kb/search` with semantic similarity
+- [ ] **KB-06**: User can list all documents via `GET /kb/documents` with status lifecycle (PENDING/PROCESSING/ACTIVE/ARCHIVED)
+- [ ] **KB-07**: System tracks citation metadata per chunk (source document, section, audience)
+
+### 2. Intent Detection
+
+- [ ] **INTNT-01**: System classifies transcript segments into structured intent categories (TECHNICAL_SUPPORT, BILLING, NEW_PURCHASE, CANCELLATION, UPGRADE, COMPLAINT, ESCALATION, GENERAL_QUERY)
+- [ ] **INTNT-02**: Intent classification returns structured JSON with intent label, confidence score (0.0-1.0), and classification reason
+- [ ] **INTNT-03**: Intent detection triggers on each transcript segment via Kafka event pipeline
+- [ ] **INTNT-04**: System publishes `intent.detected` Kafka events after classification
+
+### 3. Sentiment Detection
+
+- [ ] **SENT-01**: System classifies customer emotional state into categories (POSITIVE, NEUTRAL, FRUSTRATED, ANGRY, CONFUSED, ESCALATION_RISK)
+- [ ] **SENT-02**: Sentiment classification returns structured JSON with sentiment label and confidence score (0.0-1.0)
+- [ ] **SENT-03**: Sentiment detection triggers on each transcript segment via Kafka event pipeline
+- [ ] **SENT-04**: System publishes `sentiment.detected` Kafka events after classification
+- [ ] **SENT-05**: Agent Dashboard displays real-time customer mood indicator (color-coded: green=positive, yellow=neutral, red=frustrated/angry)
+
+### 4. AI Orchestrator
+
+- [ ] **ORCH-01**: AI Orchestrator coordinates intent, sentiment, and RAG retrieval as a centralized service
+- [ ] **ORCH-02**: AI Orchestrator assembles context-aware prompts using conversation window (last 5-10 segments) and top KB results
+- [ ] **ORCH-03**: AI Orchestrator validates all LLM responses against domain schemas (intent enums, sentiment enums, confidence ranges) before delivery
+- [ ] **ORCH-04**: AI Orchestrator implements caching and deduplication for repeated transcript patterns via Redis
+- [ ] **ORCH-05**: AI Orchestrator applies per-tenant rate limiting on LLM API calls
+- [ ] **ORCH-06**: AI Orchestrator handles fallback gracefully when OpenAI API is unavailable (safe defaults, no crash)
+
+### 5. Live Agent Copilot
+
+- [ ] **CPLT-01**: System generates copilot suggestions combining transcript context, detected intent, sentiment, and relevant KB articles
+- [ ] **CPLT-02**: Copilot suggestions include source attribution (KB document ID and title that informed the suggestion)
+- [ ] **CPLT-03**: Agent Dashboard displays AI Copilot suggestion panel with suggested response text and confidence score
+- [ ] **CPLT-04**: Agent Dashboard displays detected intent classification alongside copilot suggestions
+- [ ] **CPLT-05**: Agent Dashboard displays KB source references used for each suggestion with document links
+
+### 6. Real-Time Streaming Pipeline
+
+- [ ] **RTPIPE-01**: Live transcript segments flow through Kafka to AI Orchestrator for real-time processing
+- [ ] **RTPIPE-02**: AI Orchestrator pushes copilot suggestions to Agent Dashboard via WebSocket STOMP in <2 seconds end-to-end
+- [ ] **RTPIPE-03**: System publishes Kafka events for all AI processing stages (`intent.detected`, `sentiment.detected`, `knowledge.retrieved`, `copilot.suggestion.generated`)
+- [ ] **RTPIPE-04**: Agent Dashboard displays live-updating AI Copilot, Intent, Sentiment, and Knowledge panels during active calls
+
+## v3 Requirements
+
+- **WHSP-01**: Transition to self-hosted speech models (Whisper/WhisperX/NeMo) for transcription
+- **SYNC-01**: Auto-synchronize finalized AI summaries and ticketing statuses to external CRMs (Salesforce/HubSpot)
+- **MLRT-01**: Multi-model LLM routing with dynamic provider switching based on task complexity and cost
+- **AUTON-01**: Customer-facing autonomous AI chatbot for pre-agent intake and simple query resolution
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| Multi-channel audio stream splitting | Increases local media pipeline complexity; Phase 2 multiplexes tracks at the bridge. |
-| Automatic ticket routing to queues | Deferred to Phase 3 queue prioritization sprint. |
+| External vector databases (Pinecone, Weaviate, Qdrant) | pgvector on PostgreSQL sufficient for current document scale |
+| Multi-model LLM routing | Single OpenAI GPT-4o provider for v2.0; abstraction deferred |
+| Customer-facing autonomous AI chatbot | AI assists agents only; no autonomous customer-facing decisions |
+| Acoustic sentiment analysis (tone, pitch) | Text-only analysis for v2.0; audio analysis deferred |
+| Custom NLU model training per tenant | GPT-4o structured output adequate; custom models deferred |
+| Auto-ticket creation from copilot | Copilot suggests; agent decides; ticket automation deferred |
 
 ## Traceability
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| RECD-01     | Phase 1 | Pending |
-| RECD-02     | Phase 1 | Pending |
-| RECD-03     | Phase 1 | Pending |
-| RECD-04     | Phase 1 | Pending |
-| RECD-05     | Phase 1 | Pending |
-| TRNS-01     | Phase 2 | Pending |
-| TRNS-02     | Phase 2 | Pending |
-| TRNS-03     | Phase 2 | Pending |
-| TRNS-04     | Phase 2 | Pending |
-| VIEW-01     | Phase 3 | Pending |
-| VIEW-02     | Phase 3 | Pending |
-| VIEW-03     | Phase 3 | Pending |
-| VIEW-04     | Phase 3 | Pending |
-| VIEW-05     | Phase 3 | Pending |
-| AISM-01     | Phase 4 | Pending |
-| AISM-02     | Phase 4 | Pending |
-| AISM-03     | Phase 4 | Pending |
-| AISM-04     | Phase 4 | Pending |
-| EVNT-01     | Phase 5 | Pending |
-| EVNT-02     | Phase 5 | Pending |
-| EVNT-03     | Phase 5 | Pending |
-| ANLT-01     | Phase 6 | Pending |
-| ANLT-02     | Phase 6 | Pending |
-| ANLT-03     | Phase 6 | Pending |
+| KB-01       | — | Pending |
+| KB-02       | — | Pending |
+| KB-03       | — | Pending |
+| KB-04       | — | Pending |
+| KB-05       | — | Pending |
+| KB-06       | — | Pending |
+| KB-07       | — | Pending |
+| INTNT-01    | — | Pending |
+| INTNT-02    | — | Pending |
+| INTNT-03    | — | Pending |
+| INTNT-04    | — | Pending |
+| SENT-01     | — | Pending |
+| SENT-02     | — | Pending |
+| SENT-03     | — | Pending |
+| SENT-04     | — | Pending |
+| SENT-05     | — | Pending |
+| ORCH-01     | — | Pending |
+| ORCH-02     | — | Pending |
+| ORCH-03     | — | Pending |
+| ORCH-04     | — | Pending |
+| ORCH-05     | — | Pending |
+| ORCH-06     | — | Pending |
+| CPLT-01     | — | Pending |
+| CPLT-02     | — | Pending |
+| CPLT-03     | — | Pending |
+| CPLT-04     | — | Pending |
+| CPLT-05     | — | Pending |
+| RTPIPE-01   | — | Pending |
+| RTPIPE-02   | — | Pending |
+| RTPIPE-03   | — | Pending |
+| RTPIPE-04   | — | Pending |
 
 **Coverage:**
-- v1 requirements: 24 total
-- Mapped to phases: 24
-- Unmapped: 0 ✓
+- v2 requirements: 31 total
+- Mapped to phases: 0 (pending roadmap creation)
+- Unmapped: 31 ⚠️
 
 ---
 *Requirements defined: 2026-06-02*
-*Last updated: 2026-06-02 after initial definition*
+*Last updated: 2026-06-02 after milestone v2.0 initialization*
