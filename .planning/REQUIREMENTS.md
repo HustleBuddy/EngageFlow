@@ -76,42 +76,42 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| KB-01       | — | Pending |
-| KB-02       | — | Pending |
-| KB-03       | — | Pending |
-| KB-04       | — | Pending |
-| KB-05       | — | Pending |
-| KB-06       | — | Pending |
-| KB-07       | — | Pending |
-| INTNT-01    | — | Pending |
-| INTNT-02    | — | Pending |
-| INTNT-03    | — | Pending |
-| INTNT-04    | — | Pending |
-| SENT-01     | — | Pending |
-| SENT-02     | — | Pending |
-| SENT-03     | — | Pending |
-| SENT-04     | — | Pending |
-| SENT-05     | — | Pending |
-| ORCH-01     | — | Pending |
-| ORCH-02     | — | Pending |
-| ORCH-03     | — | Pending |
-| ORCH-04     | — | Pending |
-| ORCH-05     | — | Pending |
-| ORCH-06     | — | Pending |
-| CPLT-01     | — | Pending |
-| CPLT-02     | — | Pending |
-| CPLT-03     | — | Pending |
-| CPLT-04     | — | Pending |
-| CPLT-05     | — | Pending |
-| RTPIPE-01   | — | Pending |
-| RTPIPE-02   | — | Pending |
-| RTPIPE-03   | — | Pending |
-| RTPIPE-04   | — | Pending |
+| KB-01       | Phase 4 | Pending |
+| KB-02       | Phase 4 | Pending |
+| KB-03       | Phase 4 | Pending |
+| KB-04       | Phase 4 | Pending |
+| KB-05       | Phase 4 | Pending |
+| KB-06       | Phase 4 | Pending |
+| KB-07       | Phase 4 | Pending |
+| INTNT-01    | Phase 5 | Pending |
+| INTNT-02    | Phase 5 | Pending |
+| INTNT-03    | Phase 5 | Pending |
+| INTNT-04    | Phase 5 | Pending |
+| SENT-01     | Phase 5 | Pending |
+| SENT-02     | Phase 5 | Pending |
+| SENT-03     | Phase 5 | Pending |
+| SENT-04     | Phase 5 | Pending |
+| SENT-05     | Phase 5 | Pending |
+| ORCH-01     | Phase 6 | Pending |
+| ORCH-02     | Phase 6 | Pending |
+| ORCH-03     | Phase 6 | Pending |
+| ORCH-04     | Phase 6 | Pending |
+| ORCH-05     | Phase 6 | Pending |
+| ORCH-06     | Phase 6 | Pending |
+| CPLT-01     | Phase 6 | Pending |
+| CPLT-02     | Phase 6 | Pending |
+| CPLT-03     | Phase 7 | Pending |
+| CPLT-04     | Phase 7 | Pending |
+| CPLT-05     | Phase 7 | Pending |
+| RTPIPE-01   | Phase 7 | Pending |
+| RTPIPE-02   | Phase 7 | Pending |
+| RTPIPE-03   | Phase 7 | Pending |
+| RTPIPE-04   | Phase 7 | Pending |
 
 **Coverage:**
 - v2 requirements: 31 total
-- Mapped to phases: 0 (pending roadmap creation)
-- Unmapped: 31 ⚠️
+- Mapped to phases: 31
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-06-02*
