@@ -76,6 +76,7 @@ export interface JitsiMeetExternalApi {
   isAudioMuted(): Promise<boolean>;
   isVideoMuted(): Promise<boolean>;
   getNumberOfParticipants(): number;
+  getIFrame(): HTMLIFrameElement;
 }
 
 /** Constructor options for JitsiMeetExternalAPI */

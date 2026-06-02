@@ -21,14 +21,17 @@ public class CreateCustomerSessionService implements CreateCustomerSessionUseCas
     private final EngagementSessionRepositoryPort repositoryPort;
     private final SessionCachePort cachePort;
     private final IdempotencyPort idempotencyPort;
+    private final org.springframework.kafka.core.KafkaOperations<String, Object> kafkaTemplate;
 
     public CreateCustomerSessionService(
             EngagementSessionRepositoryPort repositoryPort,
             SessionCachePort cachePort,
-            IdempotencyPort idempotencyPort) {
+            IdempotencyPort idempotencyPort,
+            org.springframework.kafka.core.KafkaOperations<String, Object> kafkaTemplate) {
         this.repositoryPort = repositoryPort;
         this.cachePort = cachePort;
         this.idempotencyPort = idempotencyPort;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     @Override
@@ -91,6 +94,32 @@ public class CreateCustomerSessionService implements CreateCustomerSessionUseCas
             idempotencyPort.store(command.tenantId(), command.idempotencyKey(), savedSession.getId().value());
         } catch (Exception e) {
             log.warn("Failed to cache idempotency key for session {}: {}", savedSession.getId(), e.getMessage());
+        }
+
+        // Broadcast session.created event
+        try {
+            com.cx.shared.events.SessionCreatedEvent payload = new com.cx.shared.events.SessionCreatedEvent(
+                    savedSession.getId().value(),
+                    savedSession.getTenantId().value(),
+                    savedSession.getCustomerId(),
+                    savedSession.getSessionType().name(),
+                    savedSession.getChannel(),
+                    savedSession.getCorrelationId()
+            );
+            UUID corrId = savedSession.getCorrelationId() != null ? UUID.fromString(savedSession.getCorrelationId()) : UUID.randomUUID();
+            com.cx.shared.events.EventEnvelope<com.cx.shared.events.SessionCreatedEvent> envelope = com.cx.shared.events.EventEnvelope.create(
+                    "session.created",
+                    1,
+                    savedSession.getTenantId().value(),
+                    corrId,
+                    UUID.randomUUID(),
+                    "session-service",
+                    payload
+            );
+            kafkaTemplate.send("engageflow.session.lifecycle", savedSession.getTenantId().value().toString(), envelope);
+            log.info("Broadcasted session.created event for session: {}", savedSession.getId());
+        } catch (Exception e) {
+            log.error("Failed to broadcast session.created event: {}", e.getMessage(), e);
         }
 
         log.info("Successfully established engagement session: {} with room: {}", 

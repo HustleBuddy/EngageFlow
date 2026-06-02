@@ -51,8 +51,30 @@ export async function joinSession(
   sessionId: string,
   request: JoinSessionRequest,
 ): Promise<JoinSessionResponse> {
-  return client.post<JoinSessionResponse>(
-    `/api/v1/sessions/${sessionId}/join`,
-    request,
+  const response = await client.post<{
+    domain: string;
+    roomName: string;
+    jwt: string;
+    displayName: string;
+    role: string;
+  }>(
+    `/api/v1/sessions/${sessionId}/jitsi/join-info`,
+    {
+      participantId: request.participantId,
+      role: request.role,
+      displayName: 'Customer', // Use a standard name for customers
+    }
   );
+
+  return {
+    sessionId,
+    status: 'ACTIVE',
+    jitsiJoinInfo: {
+      domain: response.domain,
+      roomName: response.roomName,
+      jwt: response.jwt,
+      displayName: response.displayName,
+      participantRole: response.role as any,
+    },
+  };
 }

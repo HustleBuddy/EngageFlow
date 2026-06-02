@@ -13,6 +13,9 @@ import com.cx.shared.observability.CorrelationFilter;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.kafka.core.KafkaOperations;
+
+import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 public class SessionServiceConfig {
@@ -21,8 +24,9 @@ public class SessionServiceConfig {
     public CreateCustomerSessionUseCase createCustomerSessionUseCase(
             EngagementSessionRepositoryPort repositoryPort,
             SessionCachePort cachePort,
-            IdempotencyPort idempotencyPort) {
-        return new CreateCustomerSessionService(repositoryPort, cachePort, idempotencyPort);
+            IdempotencyPort idempotencyPort,
+            KafkaOperations<String, Object> kafkaTemplate) {
+        return new CreateCustomerSessionService(repositoryPort, cachePort, idempotencyPort, kafkaTemplate);
     }
 
     @Bean
@@ -43,8 +47,10 @@ public class SessionServiceConfig {
     public com.cx.session.application.port.in.GenerateJitsiJoinInfoUseCase generateJitsiJoinInfoUseCase(
             EngagementSessionRepositoryPort repositoryPort,
             SessionCachePort cachePort,
-            com.cx.session.adapter.out.jitsi.JitsiJwtService jitsiJwtService) {
-        return new com.cx.session.application.usecase.GenerateJitsiJoinInfoService(repositoryPort, cachePort, jitsiJwtService);
+            com.cx.session.adapter.out.jitsi.JitsiJwtService jitsiJwtService,
+            PlatformTransactionManager transactionManager) {
+        return new com.cx.session.application.usecase.GenerateJitsiJoinInfoService(
+                repositoryPort, cachePort, jitsiJwtService, transactionManager);
     }
 
     @Bean

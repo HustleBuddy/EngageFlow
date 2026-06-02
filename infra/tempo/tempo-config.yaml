@@ -11,10 +11,7 @@ distributor:
 ingester:
   max_block_duration: 5m
 
-compactor:
-  compaction:
-    block_size_bytes: 5242880 # 5MB
-    compacted_block_size_bytes: 10485760 # 10MB
+compactor: {}
 
 storage:
   trace:

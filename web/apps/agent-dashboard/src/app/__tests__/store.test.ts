@@ -17,7 +17,7 @@ describe('Zustand Agent Store', () => {
 
   it('should store agent authentication and transition availability online', () => {
     const mockAgent = {
-      agentId: 'agent-102',
+      agentId: 'a102bcde-1234-5678-abcd-1234567890ab',
       agentName: 'MAXWELL',
       email: 'max@company.com',
       role: 'AGENT',

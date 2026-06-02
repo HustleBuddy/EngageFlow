@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { JitsiMeetAdapter } from './adapter';
 import type { JitsiAdapterState, JitsiConfig, JitsiJoinInfo, JitsiAdapterEvent } from './types';
 
@@ -24,14 +24,48 @@ export interface UseJitsiCallProps {
  */
 export function useJitsiCall({ containerId, joinInfo, config, onEvent }: UseJitsiCallProps) {
   const adapterRef = useRef<JitsiMeetAdapter | null>(null);
+  const onEventRef = useRef<typeof onEvent>(onEvent);
   const [connectionState, setConnectionState] = useState<JitsiAdapterState>('IDLE');
   const [isAudioMuted, setIsAudioMuted] = useState(config?.startWithAudioMuted ?? false);
   const [isVideoMuted, setIsVideoMuted] = useState(config?.startWithVideoMuted ?? false);
   const [participantCount, setParticipantCount] = useState(0);
+  const toolbarButtonsKey = config?.toolbarButtons?.join('\u001f') ?? '';
+
+  const stableConfig = useMemo<JitsiConfig | undefined>(() => {
+    if (!config) return undefined;
+
+    return {
+      height: config.height,
+      width: config.width,
+      startWithAudioMuted: config.startWithAudioMuted,
+      startWithVideoMuted: config.startWithVideoMuted,
+      showToolbar: config.showToolbar,
+      toolbarButtons: config.toolbarButtons ? [...config.toolbarButtons] : undefined,
+      enableBackgroundBlur: config.enableBackgroundBlur,
+    };
+  }, [
+    config?.height,
+    config?.width,
+    config?.startWithAudioMuted,
+    config?.startWithVideoMuted,
+    config?.showToolbar,
+    toolbarButtonsKey,
+    config?.enableBackgroundBlur,
+  ]);
+
+  useEffect(() => {
+    onEventRef.current = onEvent;
+  }, [onEvent]);
 
   useEffect(() => {
     if (!joinInfo) {
       setConnectionState('IDLE');
+      return;
+    }
+
+    // Safety check: Prevent loading Jitsi iframe with invalid or missing JWT for enterprise domains
+    if (joinInfo.domain !== 'meet.jit.si' && !joinInfo.jwt) {
+      setConnectionState('ERROR');
       return;
     }
 
@@ -70,9 +104,10 @@ export function useJitsiCall({ containerId, joinInfo, config, onEvent }: UseJits
       }
 
       // Propagate normalized events to the parent listener
-      if (onEvent) {
+      const currentOnEvent = onEventRef.current;
+      if (currentOnEvent) {
         try {
-          onEvent(event);
+          currentOnEvent(event);
         } catch {
           // Protect hook from parent listener errors
         }
@@ -80,7 +115,7 @@ export function useJitsiCall({ containerId, joinInfo, config, onEvent }: UseJits
     });
 
     try {
-      adapter.initialize(containerId, joinInfo, config);
+      adapter.initialize(containerId, joinInfo, stableConfig);
     } catch {
       setConnectionState('ERROR');
       unsubscribe();
@@ -92,7 +127,7 @@ export function useJitsiCall({ containerId, joinInfo, config, onEvent }: UseJits
       adapterRef.current = null;
       setConnectionState('DISPOSED');
     };
-  }, [containerId, joinInfo, config, onEvent]);
+  }, [containerId, joinInfo, stableConfig]);
 
   // Command control handlers mapped directly through the adapter
   const toggleAudio = useCallback(() => {

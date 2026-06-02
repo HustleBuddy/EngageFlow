@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+
 class GenerateJitsiJoinInfoServiceTest {
 
     private EngagementSessionRepositoryPort repositoryPort;
@@ -34,6 +37,19 @@ class GenerateJitsiJoinInfoServiceTest {
         repositoryPort = mock(EngagementSessionRepositoryPort.class);
         cachePort = mock(SessionCachePort.class);
         
+        PlatformTransactionManager transactionManager = new PlatformTransactionManager() {
+            @Override
+            public TransactionStatus getTransaction(org.springframework.transaction.TransactionDefinition definition) {
+                return new org.springframework.transaction.support.SimpleTransactionStatus();
+            }
+
+            @Override
+            public void commit(TransactionStatus status) {}
+
+            @Override
+            public void rollback(TransactionStatus status) {}
+        };
+        
         // Instantiate real JitsiJwtService to bypass Byte Buddy class instrumentation issues in Java 25
         jitsiJwtService = new JitsiJwtService(
                 "meet.engageflow.com",
@@ -41,7 +57,8 @@ class GenerateJitsiJoinInfoServiceTest {
                 "test-secret-key-must-be-very-long-for-hmac-sha-256"
         );
         
-        generateJitsiJoinInfoService = new GenerateJitsiJoinInfoService(repositoryPort, cachePort, jitsiJwtService);
+        generateJitsiJoinInfoService = new GenerateJitsiJoinInfoService(
+                repositoryPort, cachePort, jitsiJwtService, transactionManager);
     }
 
     @Test
@@ -140,5 +157,64 @@ class GenerateJitsiJoinInfoServiceTest {
 
         // Act & Assert
         assertThrows(ResourceNotFoundException.class, () -> generateJitsiJoinInfoService.generateJoinInfo(command));
+    }
+
+    @Test
+    void shouldRetryOnOptimisticLockingFailureAndSucceed() {
+        // Arrange
+        EngagementSession session1 = new EngagementSession(
+                sessionId,
+                tenantId,
+                UUID.randomUUID(),
+                SessionType.VIDEO,
+                "room-1",
+                "WEB_WIDGET",
+                "test-creator",
+                "correlation-1"
+        );
+        session1.assignJitsiRoom("meet-tenant-session");
+
+        EngagementSession session2 = new EngagementSession(
+                sessionId,
+                tenantId,
+                UUID.randomUUID(),
+                SessionType.VIDEO,
+                "room-1",
+                "WEB_WIDGET",
+                "test-creator",
+                "correlation-1"
+        );
+        session2.assignJitsiRoom("meet-tenant-session");
+        session2.addParticipant(participantId, ParticipantRole.AGENT, "pre-registered");
+
+        // Mock findById to return session1 first, then session2
+        when(repositoryPort.findById(tenantId, sessionId))
+                .thenReturn(Optional.of(session1))
+                .thenReturn(Optional.of(session2));
+
+        // Mock save to throw optimistic locking exception the first time
+        when(repositoryPort.save(any(EngagementSession.class)))
+                .thenThrow(new org.springframework.orm.ObjectOptimisticLockingFailureException(EngagementSession.class, sessionId.value()))
+                .thenReturn(session2);
+
+        GenerateJitsiJoinInfoCommand command = new GenerateJitsiJoinInfoCommand(
+                tenantId,
+                sessionId,
+                participantId,
+                ParticipantRole.AGENT,
+                "Sarah Agent"
+        );
+
+        // Act
+        JitsiJoinInfoResponse response = generateJitsiJoinInfoService.generateJoinInfo(command);
+
+        // Assert
+        assertNotNull(response);
+        assertEquals("meet-tenant-session", response.roomName());
+        
+        // Verify findById called twice (first attempt and retry attempt)
+        verify(repositoryPort, times(2)).findById(tenantId, sessionId);
+        // Verify save called only once (on the first attempt which failed)
+        verify(repositoryPort, times(1)).save(any(EngagementSession.class));
     }
 }

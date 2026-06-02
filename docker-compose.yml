@@ -76,7 +76,7 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     healthcheck:
-      test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
+      test: ["CMD-SHELL", "bash -c 'cat < /dev/null > /dev/tcp/kafka/9092' || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -200,8 +200,8 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/engageflow_db
       - SPRING_DATASOURCE_USERNAME=engageflow
       - SPRING_DATASOURCE_PASSWORD=engageflow_secure_password
-      - SPRING_REDIS_HOST=redis
-      - SPRING_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
       # Tracing Configuration
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
       - OTEL_SERVICE_NAME=auth-service
@@ -213,10 +213,10 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/actuator/health"]
-      interval: 10s
+      interval: 15s
       timeout: 5s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 90s
     networks:
       - engageflow-network
 
@@ -230,8 +230,8 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/engageflow_db
       - SPRING_DATASOURCE_USERNAME=engageflow
       - SPRING_DATASOURCE_PASSWORD=engageflow_secure_password
-      - SPRING_REDIS_HOST=redis
-      - SPRING_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
       - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
       # Tracing Configuration
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
@@ -246,10 +246,122 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8082/actuator/health"]
-      interval: 10s
+      interval: 15s
       timeout: 5s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 90s
+    networks:
+      - engageflow-network
+
+  recording-service:
+    build: ./services/recording-service
+    container_name: engageflow-recording-service
+    ports:
+      - "8083:8083"
+    environment:
+      - SERVER_PORT=8083
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/engageflow_db
+      - SPRING_DATASOURCE_USERNAME=engageflow
+      - SPRING_DATASOURCE_PASSWORD=engageflow_secure_password
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ACCESS_KEY=engageflow_admin
+      - MINIO_SECRET_KEY=engageflow_secure_secret
+      # Tracing Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
+      - OTEL_SERVICE_NAME=recording-service
+      - METRICS_PROMETHEUS_ENABLED=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8083/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    networks:
+      - engageflow-network
+
+  transcript-service:
+    build: ./services/transcript-service
+    container_name: engageflow-transcript-service
+    ports:
+      - "8084:8084"
+    environment:
+      - SERVER_PORT=8084
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/engageflow_db
+      - SPRING_DATASOURCE_USERNAME=engageflow
+      - SPRING_DATASOURCE_PASSWORD=engageflow_secure_password
+      # Tracing Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
+      - OTEL_SERVICE_NAME=transcript-service
+      - METRICS_PROMETHEUS_ENABLED=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8084/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    networks:
+      - engageflow-network
+
+  ai-summary-service:
+    build: ./services/ai-summary-service
+    container_name: engageflow-ai-summary-service
+    ports:
+      - "8085:8085"
+    environment:
+      - SERVER_PORT=8085
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/engageflow_db
+      - SPRING_DATASOURCE_USERNAME=engageflow
+      - SPRING_DATASOURCE_PASSWORD=engageflow_secure_password
+      # Tracing Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
+      - OTEL_SERVICE_NAME=ai-summary-service
+      - METRICS_PROMETHEUS_ENABLED=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8085/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    networks:
+      - engageflow-network
+
+  analytics-service:
+    build: ./services/analytics-service
+    container_name: engageflow-analytics-service
+    ports:
+      - "8086:8086"
+    environment:
+      - SERVER_PORT=8086
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/engageflow_db
+      - SPRING_DATASOURCE_USERNAME=engageflow
+      - SPRING_DATASOURCE_PASSWORD=engageflow_secure_password
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      # Tracing Configuration
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
+      - OTEL_SERVICE_NAME=analytics-service
+      - METRICS_PROMETHEUS_ENABLED=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8086/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
     networks:
       - engageflow-network
 
@@ -260,10 +372,15 @@ services:
       - "8080:8080"
     environment:
       - SERVER_PORT=8080
-      - SPRING_REDIS_HOST=redis
-      - SPRING_REDIS_PORT=6379
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
       - AUTH_SERVICE_URI=http://auth-service:8081
       - SESSION_SERVICE_URI=http://session-service:8082
+      - RECORDING_SERVICE_URI=http://recording-service:8083
+      - TRANSCRIPT_SERVICE_URI=http://transcript-service:8084
+      - AI_SUMMARY_SERVICE_URI=http://ai-summary-service:8085
+      - ANALYTICS_SERVICE_URI=http://analytics-service:8086
+      - JWT_SECRET=${JWT_SECRET}
       # Tracing Configuration
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
       - OTEL_SERVICE_NAME=api-gateway
@@ -275,10 +392,10 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
-      interval: 10s
+      interval: 15s
       timeout: 5s
-      retries: 5
-      start_period: 15s
+      retries: 10
+      start_period: 90s
     networks:
       - engageflow-network
 

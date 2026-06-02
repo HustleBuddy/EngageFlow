@@ -15,6 +15,7 @@ import { getSession } from '../api/session.api';
 /** Session statuses that should trigger active polling. */
 const POLLING_STATUSES: ReadonlySet<EngagementSessionStatus> = new Set([
   'CREATED',
+  'WAITING',
   'WAITING_FOR_ROUTING',
   'AI_ACTIVE',
   'WAITING_FOR_AGENT',

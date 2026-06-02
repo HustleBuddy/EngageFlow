@@ -24,7 +24,7 @@ export type EngagementSession = {
   readonly tenantId: string;
   readonly customerId: string;
   readonly customerName: string;
-  readonly status: 'WAITING' | 'ASSIGNED' | 'ACTIVE' | 'COMPLETED' | 'REJECTED';
+  readonly status: 'CREATED' | 'WAITING' | 'ASSIGNED' | 'ACTIVE' | 'COMPLETED' | 'REJECTED';
   readonly channel: 'VIDEO_WIDGET' | 'VOICE_CALL' | 'MOBILE_APP' | 'SUPPORT_LINK';
   readonly entryPoint: 'WEB_WIDGET' | 'MOBILE_APP' | 'QR_CODE' | 'CAMPAIGN_LINK' | 'SUPPORT_LINK';
   readonly consentGranted: boolean;

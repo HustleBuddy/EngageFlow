@@ -58,6 +58,7 @@ export default function App() {
     if (!sessionData) return;
 
     switch (sessionData.status) {
+      case 'ACTIVE':
       case 'AGENT_ACTIVE':
       case 'AI_ACTIVE':
         if (flowState === 'WAITING_FOR_ROUTING' && !joinMutation.isPending && !joinMutation.data) {
@@ -139,9 +140,20 @@ export default function App() {
                 <h2 className="text-lg font-semibold text-primary-foreground mb-2">
                   We&apos;re finding an advisor
                 </h2>
-                <p className="text-sm text-muted mb-6">
+                <p className="text-sm text-muted mb-4">
                   Please wait while we connect you with the right person.
                 </p>
+
+                {sessionData && (
+                  <div className="mb-6 p-2 rounded-lg bg-black/20 border border-card-border">
+                    <span className="text-[10px] uppercase font-bold text-muted block mb-1">
+                      Session Reference (Local Dev)
+                    </span>
+                    <code className="text-xs font-mono text-primary select-all break-all">
+                      {sessionData.id}
+                    </code>
+                  </div>
+                )}
 
                 <GlowButton
                   variant="outline"

@@ -36,12 +36,12 @@ export function LoginForm() {
       }
 
       const mockAgent = {
-        agentId: 'agent-102',
+        agentId: 'a102bcde-1234-5678-abcd-1234567890ab',
         agentName: email.split('@')[0].toUpperCase(),
         email,
         role: 'AGENT',
         tenantId,
-        token: `mock-jwt-token-${crypto.randomUUID()}`,
+        token: 'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJjdXN0b21lciIsInRlbmFudElkIjoiOGQwOTM4ZjAtOWUzMy00ZmQ1LWI3NDItMGVjYjc1ZmQ4NTM4Iiwicm9sZXMiOlsiQ1VTVE9NRVIiXSwiaWF0IjoxNzc5OTcyNzk5LCJleHAiOjQ5MzM1NzI3OTl9.2jh7hGDk8UcIJwW3v2Y7b7YAQCt_GnhoE0MykBTmV1ThP4htz8-YcD31aIyLu7UH9oAk5U7WtdaSWVqyQiT1qg',
       };
 
       setAuth(mockAgent);

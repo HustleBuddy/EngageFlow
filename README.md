@@ -57,5 +57,30 @@ make info
 *   **Interactive PostgreSQL Client CLI:** `make shell-db`
 *   **Interactive Redis Client CLI:** `make shell-redis`
 
+---
+
+## 3. Testing & Verification Steps
+
+You can now test a real, secure end-to-end video call directly on your local machine:
+
+1. **Open the Customer Widget**: Go to [http://localhost:3001/](http://localhost:3001/) in a browser tab.
+2. **Open the Agent Dashboard**: Go to [http://localhost:3002/](http://localhost:3002/) in a separate browser tab or window.
+3. **Log in as Agent**: In the Agent Dashboard, enter any email (e.g. `agent@company.com`) and password (e.g. `admin`) and click **Sign In**.
+4. **Initiate the Call (Customer)**:
+   * In the Customer Widget tab, click **Start Consultation**.
+   * Choose **Video Call**.
+   * Enter a customer reference name (e.g., your name or email) and click **Connect to Agent**.
+   * The Customer Widget will enter the custom themed lobby and display its **Session Reference ID** (UUID). Copy this ID!
+5. **Accept the Call (Agent)**:
+   * Switch to the Agent Dashboard tab.
+   * Paste the copied Session ID into the **"Load Real Session (Local Dev)"** input box in the sidebar and click **Load**.
+   * The incoming call will immediately appear in your **Queue** list under the customer's reference name!
+   * Click **Accept Engagement Call**.
+6. **Connected!**:
+   * The Agent Dashboard will open the secure live call workspace.
+   * The Customer Widget will automatically detect the agent has accepted and transition into the active call.
+   * Both frames will load the Jitsi Meet external iframe connected to the same secure room under `meet.jit.si`!
+
+
 
 

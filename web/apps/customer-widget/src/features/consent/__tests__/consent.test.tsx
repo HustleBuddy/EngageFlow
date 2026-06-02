@@ -2,8 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { ConsentForm } from '../components/ConsentForm';
 import { useConsentStore } from '../state/consent.store';
 import { useConsent } from '../hooks/useConsent';
-import { describe, it, expect, beforeEach } from 'vitest';
-import React from 'react';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // A simple component to test the useConsent hook
 function HookTestComponent() {

@@ -9,12 +9,14 @@ export function SessionQueue() {
     activeSessionId,
     setActiveSessionId,
     updateSessionStatus,
+    addSession,
+    auth,
   } = useAgentStore();
 
   const [activeTab, setActiveTab] = useState<'queue' | 'active' | 'history'>('queue');
 
   // Filter sessions based on status
-  const waitingSessions = sessions.filter((s) => s.status === 'WAITING' || s.status === 'ASSIGNED');
+  const waitingSessions = sessions.filter((s) => s.status === 'WAITING' || s.status === 'ASSIGNED' || s.status === 'CREATED');
   const activeSessions = sessions.filter((s) => s.status === 'ACTIVE');
   const pastSessions = sessions.filter((s) => s.status === 'COMPLETED' || s.status === 'REJECTED');
 
@@ -134,6 +136,60 @@ export function SessionQueue() {
         >
           History ({pastSessions.length})
         </button>
+      </div>
+
+      {/* Manual Session Loader */}
+      <div className="p-4 border-b border-card-border bg-black/10">
+        <label className="block text-[10px] uppercase tracking-wider font-semibold text-muted mb-1.5">
+          Load Real Session (Local Dev)
+        </label>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            placeholder="Paste Session UUID"
+            className="flex-1 bg-input border border-input-border text-xs px-2.5 py-1.5 rounded-lg outline-none text-white focus:border-primary/50"
+            id="manual-session-id-input"
+            autoComplete="off"
+          />
+          <button
+            onClick={async () => {
+              const input = document.getElementById('manual-session-id-input') as HTMLInputElement;
+              const sid = input?.value?.trim();
+              if (sid) {
+                try {
+                  const response = await fetch(`/api/v1/sessions/${sid}`, {
+                    headers: {
+                      'Authorization': `Bearer ${auth?.token}`,
+                      'X-Tenant-Id': auth?.tenantId || '',
+                    }
+                  });
+                  if (!response.ok) throw new Error('Session not found');
+                  const data = await response.json();
+                  
+                  // Add real session to the dashboard store
+                  addSession({
+                    id: data.id,
+                    tenantId: data.tenantId,
+                    customerId: data.customerId,
+                    customerName: 'Customer (' + data.customerId.substring(0, 4) + ')',
+                    status: data.status,
+                    channel: 'VIDEO_WIDGET',
+                    entryPoint: 'WEB_WIDGET',
+                    consentGranted: true,
+                    createdAt: data.createdAt,
+                    customerDisplayName: 'Customer',
+                  });
+                  input.value = '';
+                } catch (err) {
+                  alert('Failed to load session: ' + err);
+                }
+              }
+            }}
+            className="px-3 py-1.5 bg-primary text-primary-foreground text-xs rounded-lg font-semibold hover:bg-primary/90 transition-colors"
+          >
+            Load
+          </button>
+        </div>
       </div>
 
       {/* Queue Lists Scroll Area */}

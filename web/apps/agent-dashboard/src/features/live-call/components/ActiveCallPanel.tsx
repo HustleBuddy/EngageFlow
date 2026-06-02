@@ -9,6 +9,7 @@ import { useState, useEffect } from 'react';
 import { useAgentStore } from '@/app/store';
 import { JitsiConference } from './JitsiConference';
 import { CustomerContextCard } from './CustomerContextCard';
+import { AnalyticsDashboard } from './AnalyticsDashboard';
 import { logger, tracker } from '@/shared/utils/telemetry';
 import { Phone, CheckCircle, ArrowRight, ShieldCheck } from 'lucide-react';
 
@@ -66,22 +67,9 @@ export function ActiveCallPanel() {
     tracker.track('agent_session_rejected', { sessionId: activeSessionId, reason: 'FORWARDED' });
   };
 
-  // 1. Empty State: No call selected or active
+  // 1. Empty State: No call selected or active. Render the visual Analytics Dashboard!
   if (!activeSession) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-background relative overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 w-[500px] h-[500px] rounded-full bg-primary/5 blur-[150px] -translate-x-1/2 pointer-events-none" />
-        <div className="w-16 h-16 rounded-2xl bg-card border border-card-border flex items-center justify-center text-muted-foreground/40 mb-4 shadow-xl">
-          <Phone className="w-8 h-8" />
-        </div>
-        <h2 className="text-xl font-bold font-sans text-white">
-          Ready for Incoming Calls
-        </h2>
-        <p className="mt-2 text-sm text-muted max-w-sm">
-          Select an assigned session from the sidebar or accept a queued customer connection.
-        </p>
-      </div>
-    );
+    return <AnalyticsDashboard />;
   }
 
   // 2. Acceptance Intake State: Call is active but agent hasn't launched the media channel

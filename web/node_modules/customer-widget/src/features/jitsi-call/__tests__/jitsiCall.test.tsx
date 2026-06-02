@@ -8,7 +8,6 @@ import { JitsiCallView } from '../components/JitsiCallView';
 import { useSessionStore } from '@/features/session-start/state/session.store';
 import type { JitsiJoinInfo } from 'jitsi-adapter';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import React from 'react';
 
 // Mock the JitsiMeetAdapter
 const mockOnEvent = vi.fn();

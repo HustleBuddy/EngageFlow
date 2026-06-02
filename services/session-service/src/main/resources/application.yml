@@ -26,6 +26,9 @@ spring:
     clean-disabled: ${FLYWAY_CLEAN_DISABLED:true}
     table: flyway_schema_history_session
 
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+
 management:
   endpoints:
     web:

@@ -23,6 +23,8 @@ export function JitsiConference({ roomName, displayName, onLeave }: JitsiConfere
   const { auth } = useAgentStore();
   const [joinInfo, setJoinInfo] = useState<JitsiJoinInfo | null>(null);
   const [isLoadingCredentials, setIsLoadingCredentials] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   // 1. Fetch Jitsi Room Credentials dynamically from modular monolith backend
   useEffect(() => {
@@ -30,6 +32,7 @@ export function JitsiConference({ roomName, displayName, onLeave }: JitsiConfere
 
     let active = true;
     setIsLoadingCredentials(true);
+    setError(null);
 
     const fetchJoinCredentials = async () => {
       try {
@@ -66,15 +69,8 @@ export function JitsiConference({ roomName, displayName, onLeave }: JitsiConfere
         }
       } catch (err) {
         if (active) {
-          logger.warn('Failed to load secure credentials from backend, activating local visual mock defaults', { error: String(err) });
-          // Standard resilient fallback to allow continuous frontend developer testing
-          setJoinInfo({
-            domain: 'meet.jit.si',
-            roomName: roomName || 'engageflow-fallback-room',
-            jwt: '', // Mocks auth for local development
-            participantRole: 'AGENT',
-            displayName: displayName || `Agent: ${auth.agentName}`,
-          });
+          logger.warn('Failed to load secure credentials from backend', { error: String(err) });
+          setError('Failed to establish secure media credentials. The session may not be ready or active.');
           setIsLoadingCredentials(false);
         }
       }
@@ -85,7 +81,7 @@ export function JitsiConference({ roomName, displayName, onLeave }: JitsiConfere
     return () => {
       active = false;
     };
-  }, [roomName, auth]);
+  }, [roomName, auth, retryCount]);
 
   // 2. Consume useJitsiCall react hook to cleanly isolate iframe lifecycles
   const {
@@ -135,10 +131,45 @@ export function JitsiConference({ roomName, displayName, onLeave }: JitsiConfere
     <div className="flex flex-col w-full h-full min-h-[420px] rounded-xl overflow-hidden border border-card-border bg-black/40">
       {/* Conference frame element */}
       <div className="relative flex-1 w-full bg-surface">
-        {(isLoadingCredentials || connectionState === 'IDLE' || connectionState === 'INITIALIZING') && (
+        {isLoadingCredentials && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface/90 backdrop-blur-md z-10">
             <RefreshCw className="w-8 h-8 text-primary animate-spin" />
             <p className="text-sm font-medium text-muted">Establishing secure media stream...</p>
+          </div>
+        )}
+
+        {error && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface/95 backdrop-blur-md z-10 p-6 text-center">
+            <p className="text-sm font-semibold text-destructive">{error}</p>
+            <p className="text-xs text-muted-foreground max-w-sm mt-1 mb-3">
+              This can happen due to concurrent connection attempts. Please click retry to establish the connection again.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setRetryCount(prev => prev + 1)}
+                className="px-4 py-2 text-xs font-semibold rounded-md bg-primary hover:bg-primary/90 text-white transition-all flex items-center gap-2"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Retry Connection
+              </button>
+              {import.meta.env.DEV && (
+                <button
+                  onClick={() => {
+                    setError(null);
+                    setJoinInfo({
+                      domain: 'meet.jit.si',
+                      roomName: roomName || 'engageflow-fallback-room',
+                      jwt: '',
+                      participantRole: 'AGENT',
+                      displayName: displayName || `Agent: ${auth?.agentName}`,
+                    });
+                  }}
+                  className="px-4 py-2 text-xs font-semibold rounded-md border border-card-border bg-black/20 hover:bg-black/40 text-muted-foreground transition-all"
+                >
+                  Use Local Developer Mock
+                </button>
+              )}
+            </div>
           </div>
         )}
 

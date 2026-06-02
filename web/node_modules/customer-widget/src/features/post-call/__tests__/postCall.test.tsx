@@ -77,8 +77,8 @@ describe('Post Call Feature', () => {
         status: 'COMPLETED',
         sessionType: 'VIDEO',
         participants: [
-          { id: '1', role: 'CUSTOMER', joinedAt: '' },
-          { id: '2', role: 'AGENT', joinedAt: '' },
+          { id: '1', participantId: 'part-1', role: 'CUSTOMER', joinedAt: '', leftAt: null },
+          { id: '2', participantId: 'part-2', role: 'AGENT', joinedAt: '', leftAt: null },
         ],
         createdAt: '2026-05-28T10:00:00Z',
       });

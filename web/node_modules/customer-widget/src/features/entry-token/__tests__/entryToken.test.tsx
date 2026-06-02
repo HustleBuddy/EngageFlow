@@ -35,6 +35,7 @@ describe('Entry Token Feature', () => {
     // Initialize clean auth context
     initializeAuth({
       tenantId: 'test-tenant-123',
+      apiBaseUrl: 'http://localhost:8080',
       entryToken: 'token-abc',
       entryPoint: 'WEB_WIDGET',
     });

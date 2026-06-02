@@ -44,6 +44,9 @@ class SessionControllerWebMvcTest {
     @MockBean
     private JoinEngagementSessionUseCase joinEngagementSessionUseCase;
 
+    @MockBean
+    private com.cx.session.application.port.in.GenerateJitsiJoinInfoUseCase generateJitsiJoinInfoUseCase;
+
     private UUID tenantUuid;
     private TenantId tenantId;
 

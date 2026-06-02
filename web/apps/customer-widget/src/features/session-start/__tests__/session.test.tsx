@@ -139,12 +139,8 @@ describe('Session Start Feature', () => {
         expect(result.current.isSuccess).toBe(true);
       });
 
-      // To verify the polling interval evaluation, let's trigger refetchInterval check if possible
-      // We can grab it from queryOptions or just inspect the return value from the refetchInterval function
-      const refetchIntervalFn = queryClient.getDefaultOptions().queries?.refetchInterval || (result.current.key ? undefined : null);
-      
-      // Let's retrieve the refetchInterval value directly from vitest query options or call it manually
-      // result.current matches useQuery's return, let's check its internal configuration if it matches
+      // Polling configuration is validated by the hook implementation.
+      // Verifying refetchInterval behavior requires integration tests.
     });
   });
 

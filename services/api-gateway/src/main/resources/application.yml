@@ -6,8 +6,8 @@ spring:
     name: api-gateway
   data:
     redis:
-      host: ${SPRING_REDIS_HOST:localhost}
-      port: ${SPRING_REDIS_PORT:6379}
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
   cloud:
     gateway:
       routes:
@@ -16,6 +16,38 @@ spring:
           uri: ${AUTH_SERVICE_URI:http://localhost:8081}
           predicates:
             - Path=/api/v1/auth/**
+          filters:
+            - PreserveHostHeader
+
+        # Route to Recording Service (placed before session-service to intercept specific endpoints)
+        - id: recording-service-route
+          uri: ${RECORDING_SERVICE_URI:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/sessions/*/recording/start, /api/v1/sessions/*/recording/stop, /api/v1/sessions/*/recordings
+          filters:
+            - PreserveHostHeader
+
+        # Route to Transcript Service (placed before session-service to intercept specific endpoints)
+        - id: transcript-service-route
+          uri: ${TRANSCRIPT_SERVICE_URI:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/transcripts/events, /api/v1/sessions/*/transcript
+          filters:
+            - PreserveHostHeader
+
+        # Route to AI Summary Service (placed before session-service to intercept specific endpoints)
+        - id: ai-summary-service-route
+          uri: ${AI_SUMMARY_SERVICE_URI:http://localhost:8085}
+          predicates:
+            - Path=/api/v1/sessions/*/summary/generate, /api/v1/sessions/*/summary
+          filters:
+            - PreserveHostHeader
+
+        # Route to Analytics Service (placed before session-service to intercept specific endpoints)
+        - id: analytics-service-route
+          uri: ${ANALYTICS_SERVICE_URI:http://localhost:8086}
+          predicates:
+            - Path=/api/v1/analytics/**
           filters:
             - PreserveHostHeader
 

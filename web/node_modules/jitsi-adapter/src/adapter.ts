@@ -96,9 +96,13 @@ export class JitsiMeetAdapter {
     try {
       const toolbarButtons = config?.toolbarButtons ?? this.getDefaultToolbar(joinInfo.participantRole);
 
+      // Public meet.jit.si instance rejects local signed JWTs.
+      // Clear JWT in local development if using the public server.
+      const jwtToken = joinInfo.domain === 'meet.jit.si' ? '' : joinInfo.jwt;
+
       this.api = new window.JitsiMeetExternalAPI(joinInfo.domain, {
         roomName: joinInfo.roomName,
-        jwt: joinInfo.jwt,
+        jwt: jwtToken,
         parentNode: container,
         width: config?.width ?? '100%',
         height: config?.height ?? '100%',
@@ -127,6 +131,21 @@ export class JitsiMeetAdapter {
           displayName: joinInfo.displayName,
         },
       });
+
+      // Modify the allow attribute of the Jitsi iframe to permit unload to suppress Chrome/Edge console violations
+      try {
+        const iframe = this.api.getIFrame();
+        if (iframe) {
+          const currentAllow = iframe.getAttribute('allow') || '';
+          if (currentAllow && !currentAllow.includes('unload')) {
+            iframe.setAttribute('allow', `${currentAllow}; unload`);
+          } else if (!currentAllow) {
+            iframe.setAttribute('allow', 'unload');
+          }
+        }
+      } catch (err) {
+        // Safe fallback in case getIFrame is not supported
+      }
 
       this.attachEventListeners();
     } catch (error: unknown) {

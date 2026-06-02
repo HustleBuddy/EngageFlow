@@ -41,6 +41,8 @@ export type Channel = 'WEB' | 'MOBILE' | 'QR_CODE' | 'CAMPAIGN_LINK' | 'SUPPORT_
 /** Engagement session status from the backend. */
 export type EngagementSessionStatus =
   | 'CREATED'
+  | 'WAITING'
+  | 'ACTIVE'
   | 'WAITING_FOR_ROUTING'
   | 'AI_ACTIVE'
   | 'WAITING_FOR_AGENT'
@@ -53,6 +55,8 @@ export type EngagementSessionStatus =
 /** Map session status to human-readable labels. */
 export const SESSION_STATUS_LABELS: Record<EngagementSessionStatus, string> = {
   CREATED: 'Session Created',
+  WAITING: 'Finding an Advisor',
+  ACTIVE: 'Connected to Agent',
   WAITING_FOR_ROUTING: 'Finding an Advisor',
   AI_ACTIVE: 'AI Assistant Active',
   WAITING_FOR_AGENT: 'Waiting for Agent',
@@ -66,6 +70,8 @@ export const SESSION_STATUS_LABELS: Record<EngagementSessionStatus, string> = {
 /** Map session status to badge variant. */
 export const SESSION_STATUS_VARIANTS: Record<EngagementSessionStatus, 'success' | 'warning' | 'error' | 'info' | 'neutral'> = {
   CREATED: 'info',
+  WAITING: 'warning',
+  ACTIVE: 'success',
   WAITING_FOR_ROUTING: 'warning',
   AI_ACTIVE: 'info',
   WAITING_FOR_AGENT: 'warning',

@@ -22,14 +22,17 @@ class CreateCustomerSessionServiceTest {
     private EngagementSessionRepositoryPort repositoryPort;
     private SessionCachePort cachePort;
     private IdempotencyPort idempotencyPort;
+    private org.springframework.kafka.core.KafkaOperations<String, Object> kafkaTemplate;
     private CreateCustomerSessionService service;
 
     @BeforeEach
+    @SuppressWarnings("unchecked")
     void setUp() {
         repositoryPort = mock(EngagementSessionRepositoryPort.class);
         cachePort = mock(SessionCachePort.class);
         idempotencyPort = mock(IdempotencyPort.class);
-        service = new CreateCustomerSessionService(repositoryPort, cachePort, idempotencyPort);
+        kafkaTemplate = mock(org.springframework.kafka.core.KafkaOperations.class);
+        service = new CreateCustomerSessionService(repositoryPort, cachePort, idempotencyPort, kafkaTemplate);
     }
 
     @Test
