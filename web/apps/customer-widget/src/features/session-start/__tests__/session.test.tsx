@@ -7,7 +7,7 @@ import { useSession } from '../hooks/useSession';
 import { useSessionJoinInfo } from '../hooks/useSessionJoinInfo';
 import { SessionStartForm } from '../components/SessionStartForm';
 import { useConsentStore } from '@/features/consent/state/consent.store';
-import { createSessionResponseFixture, joinSessionResponseFixture, sessionDetailsFixture } from '@/test/fixtures/session.fixtures';
+import { createSessionResponseFixture, joinSessionResponseFixture, sessionDetailsFixture, TEST_SESSION_ID } from '@/test/fixtures/session.fixtures';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import React from 'react';
 
@@ -151,13 +151,19 @@ describe('Session Start Feature', () => {
 
     it('should join call on mutation success', async () => {
       const mockJoinResponse = joinSessionResponseFixture();
-      vi.mocked(mockClient.post).mockResolvedValueOnce(mockJoinResponse);
+      vi.mocked(mockClient.post).mockResolvedValueOnce({
+        domain: mockJoinResponse.jitsiJoinInfo.domain,
+        roomName: mockJoinResponse.jitsiJoinInfo.roomName,
+        jwt: mockJoinResponse.jitsiJoinInfo.jwt,
+        displayName: mockJoinResponse.jitsiJoinInfo.displayName,
+        role: mockJoinResponse.jitsiJoinInfo.participantRole,
+      });
 
       const { result } = renderHook(() => useSessionJoinInfo(mockClient), { wrapper });
 
       act(() => {
         result.current.mutate({
-          sessionId: 'sess-123',
+          sessionId: TEST_SESSION_ID,
           participantId: 'customer-123',
         });
       });

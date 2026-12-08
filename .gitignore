@@ -10,11 +10,14 @@ Thumbs.db
 .env.*
 !.env.example
 
-# Build outputs
+# Build outputs & dependencies
+node_modules/
+.vite/
+*.tsbuildinfo
 build/
 dist/
 target/
-out/
+/out/
 
 # Logs
 *.log

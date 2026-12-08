@@ -1,86 +1,102 @@
 # EngageFlow
 
-EngageFlow is an enterprise-grade AI-powered customer engagement platform for voice/video customer sessions, human agent workflows, AI voice agents, live transcription, AI summaries, RAG-based knowledge assistance, ticketing, analytics, and compliance.
+[![EngageFlow CI](https://github.com/HustleBuddy/EngageFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/HustleBuddy/EngageFlow/actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-orange.svg)
+![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.2-brightgreen.svg)
+![React 18](https://img.shields.io/badge/React-18%20%2B%20TypeScript-blue.svg)
+![Kafka](https://img.shields.io/badge/Apache-Kafka-black.svg)
+![Redis](https://img.shields.io/badge/Redis-Cache%20%26%20Presence-red.svg)
+![OpenTelemetry](https://img.shields.io/badge/Observability-OpenTelemetry%20LGTM-purple.svg)
 
-## Engineering Source of Truth
-
-- [.agents/AGENTS.md](.agents/AGENTS.md)
-- [Architecture](docs/architecture/architecture.md)
-- [AI Engineering](docs/architecture/ai-engineering.md)
-- [Backend Standards](docs/standards/backend-standards.md)
-- [Frontend Standards](docs/standards/frontend-standards.md)
-- [.agents/workflows](.agents/workflows)
-- [.agents/skills](.agents/skills)
-
-## Core Stack
-
-- Java 21, Spring Boot 3
-- React, TypeScript, Tailwind
-- PostgreSQL, Redis, Kafka
-- AWS, Docker, Kubernetes
-- Jitsi
-- AI/LLM orchestration, RAG, STT, TTS
-
-## Agent Instructions
-
-Before implementing any feature, AI coding agents must read `.agents/AGENTS.md`, the relevant workflow, and the relevant skill modules. All code must preserve clean architecture, tenant isolation, observability, security, and production readiness.
-
-## Local Infrastructure Quickstart
-
-EngageFlow provides a unified, production-like local development stack including PostgreSQL, Redis, Kafka, MinIO, and a complete OpenTelemetry observability pipeline (LGTM stack).
-
-For a deep dive into platform topology, port mappings, microservice debugging, and troubleshooting, read the **[Comprehensive Local Development Setup Guide](docs/local-development-setup.md)**.
-
-### 1. Unified Setup in 3 Commands
-
-Bootstrap your environment natively (copies variables and builds backend artifacts):
-```bash
-make bootstrap
-```
-
-Launch the backing infrastructure services in the background (databases + brokers + metrics):
-```bash
-make infra
-```
-
-Review mapped service ports, metrics dashboards, and administrator credentials:
-```bash
-make info
-```
-
-### 2. Stack Control Sheet
-
-*   **Launch Full Service Stack (Containers):** `make up`
-*   **Inspect Running Containers & Health:** `make status`
-*   **Follow Application Logging Streams:** `make logs`
-*   **Wipe Out Databases & Start Fresh:** `make clean`
-*   **Interactive PostgreSQL Client CLI:** `make shell-db`
-*   **Interactive Redis Client CLI:** `make shell-redis`
+**EngageFlow** is an enterprise-grade, multi-tenant **AI-powered customer engagement platform** for voice and video sessions, human agent escalation, live transcription, AI call summaries, RAG-based knowledge assistance, and full-stack observability.
 
 ---
 
-## 3. Testing & Verification Steps
+## System Architecture
 
-You can now test a real, secure end-to-end video call directly on your local machine:
+```mermaid
+flowchart TB
+    Customer["Customer Widget (:3001)"] --> Gateway["API Gateway (:8080)<br/>Auth · Tenant Resolver · Redis Rate Limiter"]
+    Agent["Agent Dashboard (:3002)"] --> Gateway
 
-1. **Open the Customer Widget**: Go to [http://localhost:3001/](http://localhost:3001/) in a browser tab.
-2. **Open the Agent Dashboard**: Go to [http://localhost:3002/](http://localhost:3002/) in a separate browser tab or window.
-3. **Log in as Agent**: In the Agent Dashboard, enter any email (e.g. `agent@company.com`) and password (e.g. `admin`) and click **Sign In**.
-4. **Initiate the Call (Customer)**:
-   * In the Customer Widget tab, click **Start Consultation**.
-   * Choose **Video Call**.
-   * Enter a customer reference name (e.g., your name or email) and click **Connect to Agent**.
-   * The Customer Widget will enter the custom themed lobby and display its **Session Reference ID** (UUID). Copy this ID!
-5. **Accept the Call (Agent)**:
-   * Switch to the Agent Dashboard tab.
-   * Paste the copied Session ID into the **"Load Real Session (Local Dev)"** input box in the sidebar and click **Load**.
-   * The incoming call will immediately appear in your **Queue** list under the customer's reference name!
-   * Click **Accept Engagement Call**.
-6. **Connected!**:
-   * The Agent Dashboard will open the secure live call workspace.
-   * The Customer Widget will automatically detect the agent has accepted and transition into the active call.
-   * Both frames will load the Jitsi Meet external iframe connected to the same secure room under `meet.jit.si`!
+    Gateway --> Auth["Auth Service (:8081)"]
+    Gateway --> Session["Session Service (:8082)"]
+    Gateway --> Recording["Recording Service"]
+    Gateway --> Transcript["Transcript Service"]
+    Gateway --> AISummary["AI Summary Service"]
+    Gateway --> Analytics["Analytics Service"]
 
+    Session --> Postgres[("PostgreSQL")]
+    Session --> Redis[("Redis")]
+    Session --> Kafka[("Apache Kafka")]
+    Auth --> Postgres
+    Auth --> Redis
+    Recording --> MinIO[("MinIO / S3")]
+    Transcript --> Kafka
+    AISummary --> Kafka
+    Analytics --> Kafka
 
+    Customer --> Jitsi["Jitsi Meet"]
+    Agent --> Jitsi
+```
 
+---
 
+## Core Services & Engineering Highlights
+
+| Component | Stack & Responsibilities |
+| :--- | :--- |
+| **`api-gateway`** | Spring Cloud Gateway routing, tenant context propagation, Redis-backed rate limiting |
+| **`auth-service`** | Multi-tenant JWT auth, refresh token rotation, RBAC, Redis token caching, Flyway migrations |
+| **`session-service`** | Engagement session lifecycle, Jitsi JWT generation, idempotent state transitions, Kafka domain events |
+| **`transcript-service`** | Real-time speech-to-text pipeline (`DeepgramSttAdapter`), live transcript segment persistence |
+| **`ai-summary-service`** | Event-driven post-call LLM summarization & RAG knowledge workflows |
+| **`recording-service`** | Session recording lifecycle & S3/MinIO object storage integration |
+| **`analytics-service`** | Kafka-fed tenant engagement metrics & read-model aggregation |
+| **`web/`** | React 18 + TypeScript + Tailwind monorepo (`customer-widget`, `agent-dashboard`, shared packages) |
+| **Observability** | OpenTelemetry traces → Tempo, Prometheus metrics, Loki structured logs, Grafana dashboards |
+
+**Key Architectural Patterns:**
+- **Hexagonal Architecture (Ports & Adapters):** Strict domain/application isolation across all microservices (`domain`, `application/usecase`, `application/port`, `adapter/in`, `adapter/out`).
+- **Multi-Tenant Isolation:** Every API request, database entity, Redis key, Kafka event, and storage object is scoped by verified `tenant_id`.
+- **Event-Driven Choreography:** Synchronous REST commands for low-latency session control; Apache Kafka topics for asynchronous transcription, AI summarization, and analytics fan-out.
+
+---
+
+## Quickstart (Local Development)
+
+EngageFlow provides a unified Docker Compose + Makefile environment with PostgreSQL, Redis, Kafka, MinIO, and the OpenTelemetry LGTM observability stack. See the **[Comprehensive Local Development Setup Guide](docs/local-development-setup.md)** for full port mappings and troubleshooting.
+
+```bash
+# 1. Bootstrap environment & compile backend services
+make bootstrap
+
+# 2. Start backing infrastructure (Postgres, Redis, Kafka, MinIO, LGTM)
+make infra
+
+# 3. Inspect service ports and dashboards (Grafana :3000, Prometheus :9090)
+make info
+```
+
+### Common Commands
+- **Start full containerized stack:** `make up`
+- **Build & test all backend modules:** `mvn test`
+- **Run web apps locally:** `cd web && npm ci && npm run dev:widget` / `npm run dev:dashboard`
+- **Inspect containers & logs:** `make status` / `make logs` / `make clean`
+
+### End-to-End Video Call Verification
+1. Open the **Customer Widget** at `http://localhost:3001/` and the **Agent Dashboard** at `http://localhost:3002/`.
+2. Sign in to the Agent Dashboard (e.g., `agent@company.com` / `admin`).
+3. In the Customer Widget, click **Start Consultation** → **Video Call**, enter a name, and copy the **Session Reference ID**.
+4. Paste the Session ID into **"Load Real Session (Local Dev)"** on the Agent Dashboard and click **Accept Engagement Call** to join the synchronized Jitsi room.
+
+---
+
+## Documentation & Engineering Standards
+
+- [System Architecture](docs/architecture/architecture.md)
+- [AI & RAG Engineering](docs/architecture/ai-engineering.md)
+- [Backend Standards](docs/standards/backend-standards.md)
+- [Frontend Standards](docs/standards/frontend-standards.md)
+- [Local Development Setup](docs/local-development-setup.md)
+- [Engineering Contract & Agent Rules](.agents/AGENTS.md)

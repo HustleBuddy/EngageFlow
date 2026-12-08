@@ -72,20 +72,20 @@ Data routing and operations inside the environment behave as follows:
 
 ### A. Synchronous HTTP Dispatches
 1. A client frontend (e.g. `customer-widget` on port `3001` or `agent-dashboard` on port `3002`) sends an HTTP request.
-2. The request hits the [API Gateway](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/services/api-gateway) on port `8080`.
-3. The Gateway resolves the contextual `tenant_id`, checks rate limits in [Redis](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/docker-compose.yml#L31-L47), and forwards the request:
-   - `/api/v1/auth/**` -> [Auth Service](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/services/auth-service) (`http://auth-service:8081`)
-   - `/api/v1/sessions/**` -> [Session Service](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/services/session-service) (`http://session-service:8082`)
+2. The request hits the [API Gateway](../services/api-gateway) on port `8080`.
+3. The Gateway resolves the contextual `tenant_id`, checks rate limits in [Redis](../docker-compose.yml#L31-L47), and forwards the request:
+   - `/api/v1/auth/**` -> [Auth Service](../services/auth-service) (`http://auth-service:8081`)
+   - `/api/v1/sessions/**` -> [Session Service](../services/session-service) (`http://session-service:8082`)
 
 ### B. Asynchronous Event Pipeline
-1. When session statuses evolve, the [Session Service](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/services/session-service) writes updates transactionally to PostgreSQL and publishes a fact event (e.g. `engagement.session.created`) to the [Apache Kafka](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/docker-compose.yml#L66-L91) broker.
+1. When session statuses evolve, the [Session Service](../services/session-service) writes updates transactionally to PostgreSQL and publishes a fact event (e.g. `engagement.session.created`) to the [Apache Kafka](../docker-compose.yml#L66-L91) broker.
 2. Other microservices consume the fact events asynchronously from Kafka topics to perform analytical, transcription, or AI operations.
 
 ### C. Observability Integration (The LGTM Stack)
-- **Metrics**: Spring Boot Actuators emit Prom metrics. [Prometheus](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/infra/prometheus/prometheus.yml) scrapes `/actuator/prometheus` endpoints on services every 10 seconds.
-- **Traces**: Services push OpenTelemetry spans to [Tempo](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/docker-compose.yml#L164-L177) via OTLP (port `4317`).
+- **Metrics**: Spring Boot Actuators emit Prom metrics. [Prometheus](../infra/prometheus/prometheus.yml) scrapes `/actuator/prometheus` endpoints on services every 10 seconds.
+- **Traces**: Services push OpenTelemetry spans to [Tempo](../docker-compose.yml#L164-L177) via OTLP (port `4317`).
 - **Logs**: Applications stream output to Loki, which aggregates them under specific tenant-label formats.
-- **Visualizations**: Developers browse all telemetry in [Grafana](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/infra/grafana/datasources.yaml) (`http://localhost:3000`) for seamless system-wide distributed debugging.
+- **Visualizations**: Developers browse all telemetry in [Grafana](../infra/grafana/datasources.yaml) (`http://localhost:3000`) for seamless system-wide distributed debugging.
 
 ---
 
@@ -99,7 +99,7 @@ Run the bootstrapper to check your tools, copy environments, and generate Java t
 # Executed from the workspace root:
 make bootstrap
 ```
-*(This automatically runs [bootstrap.ps1](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/scripts/bootstrap.ps1) on Windows or [bootstrap.sh](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/scripts/bootstrap.sh) on Unix.)*
+*(This automatically runs [bootstrap.ps1](../scripts/bootstrap.ps1) on Windows or [bootstrap.sh](../scripts/bootstrap.sh) on Unix.)*
 
 ### Phase 2: Launch Stack
 Depending on your work model, launch the desired container topology:
@@ -144,7 +144,7 @@ make info
 
 ### Problem: Spring Boot container fails immediately with database/connection errors on startup
 - **Cause**: Microservice containers booted before the PostgreSQL database or Kafka broker was fully initialized.
-- **Solution**: We implemented robust container-level healthchecks. All core Spring services in [docker-compose.yml](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/docker-compose.yml) now utilize `depends_on` with `condition: service_healthy`. If starting manually, make sure PostgreSQL and Redis are ready first, or run `make restart`.
+- **Solution**: We implemented robust container-level healthchecks. All core Spring services in [docker-compose.yml](../docker-compose.yml) now utilize `depends_on` with `condition: service_healthy`. If starting manually, make sure PostgreSQL and Redis are ready first, or run `make restart`.
 
 ### Problem: Container build fails with "target/*.jar: no matching files found"
 - **Cause**: The microservice Maven build has not run on the host, meaning there are no JAR files in the target directories to copy into the Docker image.
@@ -152,7 +152,7 @@ make info
 
 ### Problem: Port Conflict on `5432` or `6379`
 - **Cause**: A local instance of PostgreSQL or Redis is already running natively on your host machine.
-- **Solution**: Stop your native system services or update the host port mapping in [docker-compose.yml](file:///c:/Users/sagar/OneDrive/Documents/CX%20platform/docker-compose.yml) (e.g., change `"5432:5432"` to `"5433:5432"`).
+- **Solution**: Stop your native system services or update the host port mapping in [docker-compose.yml](../docker-compose.yml) (e.g., change `"5432:5432"` to `"5433:5432"`).
 
 ### Problem: MinIO buckets are missing or S3 operations return "BucketNotFound"
 - **Cause**: The MinIO storage engine was wiped but the buckets were not recreated.
