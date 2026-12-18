@@ -1,0 +1,221 @@
+# EngageFlow MVP Stack for OCI Always-Free ARM64 VM (shared with Keshamrut)
+# - Postgres is externalized to Neon (free tier)
+# - Redis is externalized to Upstash TLS Redis (free tier)
+# - Frontends (customer-widget, agent-dashboard) are hosted on Vercel Hobby
+# - Single-node Redpanda provides Kafka-compatible messaging without Zookeeper
+# - No host ports are bound to avoid colliding with Keshamrut (80, 443, 3000, 8080)
+# - Traffic enters via keshamrut-nginx over the shared external network `engageflow-proxy`
+
+services:
+  # ============================================================================
+  # 1. SINGLE-NODE KAFKA-COMPATIBLE BROKER (REDPANDA - ARM64 NATIVE)
+  # ============================================================================
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.11
+    container_name: engageflow-redpanda
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=internal://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda:9092
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    networks:
+      - engageflow-internal
+    restart: unless-stopped
+
+  # ============================================================================
+  # 2. CORE SPRING BOOT MICROSERVICES (MVP SUBSET)
+  # ============================================================================
+  auth-service:
+    build: ./services/auth-service
+    container_name: engageflow-auth-service
+    environment:
+      SPRING_PROFILES_ACTIVE: mvp
+      SERVER_PORT: 8081
+      JAVA_TOOL_OPTIONS: "-XX:+UseContainerSupport -Xmx320m -Xms128m"
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_DATA_REDIS_HOST: ${SPRING_DATA_REDIS_HOST}
+      SPRING_DATA_REDIS_PORT: ${SPRING_DATA_REDIS_PORT:-6379}
+      SPRING_DATA_REDIS_PASSWORD: ${SPRING_DATA_REDIS_PASSWORD}
+      SPRING_DATA_REDIS_SSL_ENABLED: ${SPRING_DATA_REDIS_SSL_ENABLED:-true}
+      JWT_SECRET: ${JWT_SECRET}
+    mem_limit: 420m
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    networks:
+      - engageflow-internal
+    restart: unless-stopped
+
+  session-service:
+    build: ./services/session-service
+    container_name: engageflow-session-service
+    environment:
+      SPRING_PROFILES_ACTIVE: mvp
+      SERVER_PORT: 8082
+      JAVA_TOOL_OPTIONS: "-XX:+UseContainerSupport -Xmx320m -Xms128m"
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_DATA_REDIS_HOST: ${SPRING_DATA_REDIS_HOST}
+      SPRING_DATA_REDIS_PORT: ${SPRING_DATA_REDIS_PORT:-6379}
+      SPRING_DATA_REDIS_PASSWORD: ${SPRING_DATA_REDIS_PASSWORD}
+      SPRING_DATA_REDIS_SSL_ENABLED: ${SPRING_DATA_REDIS_SSL_ENABLED:-true}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      JITSI_APP_ID: ${JITSI_APP_ID:-engageflow-mvp}
+      JITSI_APP_SECRET: ${JITSI_APP_SECRET}
+      JITSI_DOMAIN: ${JITSI_DOMAIN:-meet.jit.si}
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    mem_limit: 420m
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8082/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    networks:
+      - engageflow-internal
+    restart: unless-stopped
+
+  transcript-service:
+    build: ./services/transcript-service
+    container_name: engageflow-transcript-service
+    environment:
+      SPRING_PROFILES_ACTIVE: mvp
+      SERVER_PORT: 8084
+      JAVA_TOOL_OPTIONS: "-XX:+UseContainerSupport -Xmx320m -Xms128m"
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      DEEPGRAM_API_KEY: ${DEEPGRAM_API_KEY:-}
+    mem_limit: 420m
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8084/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    networks:
+      - engageflow-internal
+    restart: unless-stopped
+
+  ai-summary-service:
+    build: ./services/ai-summary-service
+    container_name: engageflow-ai-summary-service
+    environment:
+      SPRING_PROFILES_ACTIVE: mvp
+      SERVER_PORT: 8085
+      JAVA_TOOL_OPTIONS: "-XX:+UseContainerSupport -Xmx320m -Xms128m"
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    mem_limit: 420m
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8085/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    networks:
+      - engageflow-internal
+    restart: unless-stopped
+
+  analytics-service:
+    build: ./services/analytics-service
+    container_name: engageflow-analytics-service
+    environment:
+      SPRING_PROFILES_ACTIVE: mvp
+      SERVER_PORT: 8086
+      JAVA_TOOL_OPTIONS: "-XX:+UseContainerSupport -Xmx320m -Xms128m"
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_DATA_REDIS_HOST: ${SPRING_DATA_REDIS_HOST}
+      SPRING_DATA_REDIS_PORT: ${SPRING_DATA_REDIS_PORT:-6379}
+      SPRING_DATA_REDIS_PASSWORD: ${SPRING_DATA_REDIS_PASSWORD}
+      SPRING_DATA_REDIS_SSL_ENABLED: ${SPRING_DATA_REDIS_SSL_ENABLED:-true}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    mem_limit: 420m
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8086/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    networks:
+      - engageflow-internal
+    restart: unless-stopped
+
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: engageflow-api-gateway
+    environment:
+      SPRING_PROFILES_ACTIVE: mvp
+      SERVER_PORT: 8080
+      JAVA_TOOL_OPTIONS: "-XX:+UseContainerSupport -Xmx320m -Xms128m"
+      SPRING_DATA_REDIS_HOST: ${SPRING_DATA_REDIS_HOST}
+      SPRING_DATA_REDIS_PORT: ${SPRING_DATA_REDIS_PORT:-6379}
+      SPRING_DATA_REDIS_PASSWORD: ${SPRING_DATA_REDIS_PASSWORD}
+      SPRING_DATA_REDIS_SSL_ENABLED: ${SPRING_DATA_REDIS_SSL_ENABLED:-true}
+      AUTH_SERVICE_URI: http://auth-service:8081
+      SESSION_SERVICE_URI: http://session-service:8082
+      TRANSCRIPT_SERVICE_URI: http://transcript-service:8084
+      AI_SUMMARY_SERVICE_URI: http://ai-summary-service:8085
+      ANALYTICS_SERVICE_URI: http://analytics-service:8086
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGIN_PATTERNS: ${CORS_ALLOWED_ORIGIN_PATTERNS:-https://engageflow-widget.vercel.app,https://engageflow-agent.vercel.app,https://*.vercel.app,http://localhost:3001,http://localhost:3002}
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      session-service:
+        condition: service_healthy
+    mem_limit: 420m
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    networks:
+      - engageflow-internal
+      - engageflow-proxy
+    restart: unless-stopped
+
+volumes:
+  redpanda_data:
+    driver: local
+
+networks:
+  engageflow-internal:
+    driver: bridge
+  engageflow-proxy:
+    external: true

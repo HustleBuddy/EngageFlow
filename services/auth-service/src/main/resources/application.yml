@@ -22,5 +22,5 @@ management:
 
 app:
   jwt:
-    secret: engageflow_super_secure_auth_jwt_key_with_at_least_256_bits_for_hmac_signing
+    secret: ${JWT_SECRET:engageflow_super_secure_auth_jwt_key_with_at_least_256_bits_for_hmac_signing}
     expiration-ms: 86400000

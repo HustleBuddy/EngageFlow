@@ -8,8 +8,29 @@ spring:
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}
       port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:}
+      ssl:
+        enabled: ${SPRING_DATA_REDIS_SSL_ENABLED:false}
   cloud:
     gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:https://engageflow-widget.vercel.app,https://engageflow-agent.vercel.app,https://*.vercel.app,http://localhost:3001,http://localhost:3002}
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowed-headers:
+              - "*"
+            exposed-headers:
+              - X-Correlation-Id
+            allow-credentials: true
+            max-age: 3600
       routes:
         # Route to Auth Service (unauthenticated routes like login/register are whitelisted)
         - id: auth-service-route
@@ -70,7 +91,7 @@ app:
   security:
     jwt:
       secret: ${JWT_SECRET:dGhpcy1pcy1hLXNlY3JldC1rZXktZm9yLXRlc3RpbmctcHVycG9zZXMtcGxlYXNlLWNoYW5nZS1pdC1pbi1wcm9kdWN0aW9u}
-    whitelist: /api/v1/auth/login,/api/v1/auth/register,/actuator/**
+    whitelist: /api/v1/auth/login,/api/v1/auth/register/**,/api/v1/auth/refresh,/api/v1/auth/token,/actuator/**
 
 logging:
   pattern:

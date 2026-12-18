@@ -97,4 +97,16 @@ public class GatewayIntegrationTest {
                 .exchange()
                 .expectHeader().exists("X-Correlation-Id");
     }
+
+    @Test
+    public void whenCorsPreflightFromVercelOrigin_thenReturns200WithAllowOrigin() {
+        webClient.options()
+                .uri("/api/v1/sessions")
+                .header(HttpHeaders.ORIGIN, "https://engageflow-widget.vercel.app")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization,Content-Type")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "https://engageflow-widget.vercel.app");
+    }
 }
