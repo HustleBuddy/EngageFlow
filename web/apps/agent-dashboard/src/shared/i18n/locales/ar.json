@@ -1,0 +1,31 @@
+{
+  "app": {
+    "title": "مساعد EngageFlow الذكي",
+    "subtitle": "مساحة عمل الوكيل المؤسسية",
+    "skipToMain": "تخطي إلى المحتوى الرئيسي",
+    "language": "اللغة",
+    "switchToArabic": "العربية",
+    "switchToEnglish": "English"
+  },
+  "status": {
+    "liveSignal": "إشارة مباشرة",
+    "connecting": "جارٍ الاتصال...",
+    "offline": "غير متصل",
+    "availabilityLabel": "حالة توفر الوكيل",
+    "available": "متاح",
+    "busy": "مشغول",
+    "unavailable": "غير متصل"
+  },
+  "actions": {
+    "signOut": "تسجيل الخروج من مساحة العمل"
+  },
+  "login": {
+    "title": "مساحة عمل الوكيل",
+    "subtitle": "سجّل الدخول لبدء إدارة الجلسات المباشرة",
+    "tenantLabel": "معرّف المستأجر",
+    "emailLabel": "البريد الإلكتروني للوكيل",
+    "passwordLabel": "كلمة المرور",
+    "submit": "تسجيل الدخول",
+    "submitting": "جارٍ تسجيل الدخول..."
+  }
+}

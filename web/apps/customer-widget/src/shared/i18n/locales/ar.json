@@ -1,0 +1,18 @@
+{
+  "app": {
+    "title": "EngageFlow",
+    "subtitle": "منصة تواصل آمنة",
+    "skipToMain": "تخطي إلى المحتوى الرئيسي",
+    "language": "اللغة",
+    "switchToArabic": "العربية",
+    "switchToEnglish": "English"
+  },
+  "states": {
+    "initializing": "جارٍ التهيئة...",
+    "creatingSession": "جارٍ إنشاء جلسة آمنة...",
+    "findingAdvisor": "نبحث عن مستشار لك",
+    "pleaseWait": "يرجى الانتظار بينما نوصلك بالشخص المناسب.",
+    "sessionRef": "مرجع الجلسة (تطوير محلي)",
+    "cancel": "إلغاء"
+  }
+}

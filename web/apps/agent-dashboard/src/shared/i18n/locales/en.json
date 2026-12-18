@@ -1,0 +1,31 @@
+{
+  "app": {
+    "title": "EngageFlow Co-Pilot",
+    "subtitle": "Enterprise Agent Workspace",
+    "skipToMain": "Skip to main content",
+    "language": "Language",
+    "switchToArabic": "العربية",
+    "switchToEnglish": "English"
+  },
+  "status": {
+    "liveSignal": "LIVE SIGNAL",
+    "connecting": "CONNECTING...",
+    "offline": "OFFLINE",
+    "availabilityLabel": "Agent availability status",
+    "available": "Available",
+    "busy": "Busy",
+    "unavailable": "Offline"
+  },
+  "actions": {
+    "signOut": "Sign out of workspace"
+  },
+  "login": {
+    "title": "Agent Workspace",
+    "subtitle": "Sign in to start handling live sessions",
+    "tenantLabel": "Tenant ID",
+    "emailLabel": "Agent Email",
+    "passwordLabel": "Password",
+    "submit": "Sign In",
+    "submitting": "Signing in..."
+  }
+}

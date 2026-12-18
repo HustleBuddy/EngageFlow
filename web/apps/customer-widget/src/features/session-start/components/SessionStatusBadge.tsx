@@ -38,7 +38,7 @@ export function SessionStatusBadge({ status }: SessionStatusBadgeProps) {
       aria-label={`Session status: ${label}`}
     >
       {isPulsing && (
-        <span className="w-1.5 h-1.5 rounded-full bg-current mr-1.5 inline-block" />
+        <span className="w-1.5 h-1.5 rounded-full bg-current me-1.5 inline-block" aria-hidden="true" />
       )}
       {label}
     </span>

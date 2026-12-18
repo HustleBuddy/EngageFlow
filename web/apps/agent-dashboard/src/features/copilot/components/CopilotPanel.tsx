@@ -69,7 +69,7 @@ export function CopilotPanel() {
   }
 
   return (
-    <aside className="w-96 border-l border-card-border bg-surface/20 flex flex-col h-full">
+    <aside aria-label="AI Copilot Assistant" className="w-96 border-s border-card-border bg-surface/20 flex flex-col h-full">
       {/* Panel Header */}
       <div className="p-4 border-b border-card-border bg-card/45 flex items-center gap-2">
         <div className="w-7 h-7 rounded-lg bg-primary/15 flex items-center justify-center text-primary border border-primary/20 shadow-glow">

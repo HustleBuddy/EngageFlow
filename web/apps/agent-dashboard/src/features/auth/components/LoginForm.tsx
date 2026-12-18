@@ -79,7 +79,7 @@ export function LoginForm() {
         </div>
 
         {error && (
-          <div className="p-3.5 mb-6 text-sm rounded-lg bg-destructive/10 border border-destructive/20 text-destructive animate-fade-in">
+          <div role="alert" aria-live="assertive" className="p-3.5 mb-6 text-sm rounded-lg bg-destructive/10 border border-destructive/20 text-destructive animate-fade-in">
             {error}
           </div>
         )}
@@ -87,19 +87,20 @@ export function LoginForm() {
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Tenant ID Input */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold tracking-wider uppercase text-muted">
+            <label htmlFor="tenant-id" className="text-xs font-semibold tracking-wider uppercase text-muted">
               Tenant Domain / ID
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+              <span className="absolute inset-y-0 start-0 flex items-center ps-3 text-muted-foreground" aria-hidden="true">
                 <Server className="w-4 h-4" />
               </span>
               <input
+                id="tenant-id"
                 type="text"
                 value={tenantId}
                 onChange={(e) => setTenantId(e.target.value)}
                 placeholder="Enter tenant domain or uuid"
-                className="input-field pl-10"
+                className="input-field ps-10"
                 disabled={isLoading}
               />
             </div>
@@ -107,19 +108,20 @@ export function LoginForm() {
 
           {/* Email Input */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold tracking-wider uppercase text-muted">
+            <label htmlFor="agent-email" className="text-xs font-semibold tracking-wider uppercase text-muted">
               Agent Email
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+              <span className="absolute inset-y-0 start-0 flex items-center ps-3 text-muted-foreground" aria-hidden="true">
                 <Mail className="w-4 h-4" />
               </span>
               <input
+                id="agent-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="agent@company.com"
-                className="input-field pl-10"
+                className="input-field ps-10"
                 disabled={isLoading}
               />
             </div>
@@ -127,19 +129,20 @@ export function LoginForm() {
 
           {/* Password Input */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold tracking-wider uppercase text-muted">
+            <label htmlFor="agent-password" className="text-xs font-semibold tracking-wider uppercase text-muted">
               Secure Password
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+              <span className="absolute inset-y-0 start-0 flex items-center ps-3 text-muted-foreground" aria-hidden="true">
                 <Lock className="w-4 h-4" />
               </span>
               <input
+                id="agent-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="input-field pl-10"
+                className="input-field ps-10"
                 disabled={isLoading}
               />
             </div>

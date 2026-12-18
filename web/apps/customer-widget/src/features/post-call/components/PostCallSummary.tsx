@@ -55,7 +55,7 @@ export function PostCallSummary({ client, sessionId, onStartNew }: PostCallSumma
 
       {/* Session details */}
       {session && (
-        <div className="glass-card p-4 mb-6 text-left">
+        <div className="glass-card p-4 mb-6 text-start">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs text-muted font-medium">Session Status</span>
             <SessionStatusBadge status={session.status} />

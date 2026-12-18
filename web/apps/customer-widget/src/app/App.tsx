@@ -11,10 +11,12 @@
  */
 
 import { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ApiClient } from 'api-client';
 import { initializeAuth, getAuthHeaders } from 'auth';
 import { useWidgetConfig } from '@/shared/hooks/useWidgetConfig';
 import { GlassCard } from '@/shared/components/GlassCard';
+import { LanguageSwitcher } from '@/shared/components/LanguageSwitcher';
 import { LoadingSpinner } from '@/shared/components/LoadingSpinner';
 import { GlowButton } from '@/shared/components/GlowButton';
 import { ConsentForm } from '@/features/consent';
@@ -23,6 +25,7 @@ import { JitsiCallView } from '@/features/jitsi-call';
 import { PostCallSummary } from '@/features/post-call';
 
 export default function App() {
+  const { t } = useTranslation();
   const config = useWidgetConfig();
   const { flowState, activeSessionId, errorMessage, setFlowState } = useSessionStore();
 
@@ -84,8 +87,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4 md:p-6">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-white focus:font-semibold"
+      >
+        {t('app.skipToMain')}
+      </a>
       {/* Header branding */}
-      <div className="w-full max-w-lg">
+      <main id="main-content" tabIndex={-1} className="w-full max-w-lg focus:outline-none">
         {/* In-call view takes full width */}
         {flowState === 'IN_CALL' && joinMutation.data ? (
           <div className="w-full animate-scale-in">
@@ -94,18 +103,21 @@ export default function App() {
         ) : (
           <GlassCard maxWidth="460px" className="mx-auto">
             {/* Widget header */}
-            <div className="mb-6">
-              <h1 className="text-2xl font-bold text-gradient mb-1">
-                EngageFlow
-              </h1>
-              <p className="text-sm text-muted">
-                Secure engagement platform
-              </p>
-            </div>
+            <header className="mb-6 flex items-start justify-between gap-3">
+              <div>
+                <h1 className="text-2xl font-bold text-gradient mb-1">
+                  {t('app.title')}
+                </h1>
+                <p className="text-sm text-muted">
+                  {t('app.subtitle')}
+                </p>
+              </div>
+              <LanguageSwitcher />
+            </header>
 
             {/* State-driven content */}
             {flowState === 'INITIALIZING' && (
-              <LoadingSpinner message="Initializing..." />
+              <LoadingSpinner message={t('states.initializing')} />
             )}
 
             {flowState === 'CONSENT' && (
@@ -121,33 +133,33 @@ export default function App() {
             )}
 
             {flowState === 'SESSION_CREATING' && (
-              <LoadingSpinner message="Creating secure session..." />
+              <LoadingSpinner message={t('states.creatingSession')} />
             )}
 
             {flowState === 'WAITING_FOR_ROUTING' && (
-              <div className="text-center py-6 animate-fade-in-up">
+              <div aria-live="polite" className="text-center py-6 animate-fade-in-up">
                 {sessionData && (
                   <div className="mb-4">
                     <SessionStatusBadge status={sessionData.status} />
                   </div>
                 )}
 
-                <div className="w-12 h-12 mx-auto mb-4 relative">
+                <div className="w-12 h-12 mx-auto mb-4 relative" aria-hidden="true">
                   <div className="absolute inset-0 rounded-full border-2 border-primary/30 border-t-primary animate-spin" />
                   <div className="absolute inset-2 rounded-full border-2 border-primary/20 border-b-primary animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }} />
                 </div>
 
                 <h2 className="text-lg font-semibold text-primary-foreground mb-2">
-                  We&apos;re finding an advisor
+                  {t('states.findingAdvisor')}
                 </h2>
                 <p className="text-sm text-muted mb-4">
-                  Please wait while we connect you with the right person.
+                  {t('states.pleaseWait')}
                 </p>
 
                 {sessionData && (
                   <div className="mb-6 p-2 rounded-lg bg-black/20 border border-card-border">
                     <span className="text-[10px] uppercase font-bold text-muted block mb-1">
-                      Session Reference (Local Dev)
+                      {t('states.sessionRef')}
                     </span>
                     <code className="text-xs font-mono text-primary select-all break-all">
                       {sessionData.id}
@@ -206,7 +218,7 @@ export default function App() {
             )}
           </GlassCard>
         )}
-      </div>
+      </main>
     </div>
   );
 }

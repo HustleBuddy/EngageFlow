@@ -60,6 +60,7 @@ flowchart TB
 - **Hexagonal Architecture (Ports & Adapters):** Strict domain/application isolation across all microservices (`domain`, `application/usecase`, `application/port`, `adapter/in`, `adapter/out`).
 - **Multi-Tenant Isolation:** Every API request, database entity, Redis key, Kafka event, and storage object is scoped by verified `tenant_id`.
 - **Event-Driven Choreography:** Synchronous REST commands for low-latency session control; Apache Kafka topics for asynchronous transcription, AI summarization, and analytics fan-out.
+- **Internationalization (i18n / RTL) & WCAG AA Accessibility:** Both `customer-widget` and `agent-dashboard` support English (LTR) and Arabic (RTL) via `react-i18next` with automatic `<html dir/lang>` syncing, CSS logical properties (`ms-*`, `pe-*`, `start-*`, `border-s`), skip-to-content navigation, semantic landmarks, and `aria-live` status announcements.
 
 ---
 
