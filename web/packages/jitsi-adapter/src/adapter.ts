@@ -115,6 +115,12 @@ export class JitsiMeetAdapter {
           disableInviteFunctions: true,
           enableClosePage: false,
           readOnlyName: true,
+          // The host apps render their own header/timer; hide Jitsi's room
+          // name overlay (e.g. "Meet 8D0938...") and duplicate call timer.
+          hideConferenceSubject: true,
+          hideConferenceTimer: true,
+          // A hidden toolbar (customer widget) should not slide in on hover.
+          ...(toolbarButtons.length === 0 && { toolbarConfig: { initialTimeout: 0, timeout: 0, alwaysVisible: false } }),
           ...(config?.enableBackgroundBlur && {
             backgroundAlpha: 0.5,
           }),

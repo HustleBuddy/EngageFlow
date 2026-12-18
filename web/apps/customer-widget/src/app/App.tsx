@@ -94,7 +94,11 @@ export default function App() {
         {t('app.skipToMain')}
       </a>
       {/* Header branding */}
-      <main id="main-content" tabIndex={-1} className="w-full max-w-lg focus:outline-none">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={`w-full focus:outline-none ${flowState === 'IN_CALL' && joinMutation.data ? 'max-w-4xl' : 'max-w-lg'}`}
+      >
         {/* In-call view takes full width */}
         {flowState === 'IN_CALL' && joinMutation.data ? (
           <div className="w-full animate-scale-in">

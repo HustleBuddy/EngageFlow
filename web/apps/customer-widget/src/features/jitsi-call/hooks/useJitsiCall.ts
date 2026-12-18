@@ -84,6 +84,10 @@ export function useJitsiCall(joinInfo: JitsiJoinInfo | null) {
     try {
       adapter.initialize(JITSI_CONTAINER_ID, joinInfo, {
         startWithVideoMuted: joinInfo.participantRole === 'CUSTOMER',
+        // The widget renders its own CallControls bar, so hide Jitsi's
+        // in-frame toolbar to avoid two competing sets of buttons.
+        toolbarButtons: [],
+        showToolbar: false,
       });
     } catch (error) {
       console.error('[JitsiCall] Failed to initialize Jitsi:', (error as Error).message);

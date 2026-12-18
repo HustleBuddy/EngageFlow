@@ -45,24 +45,24 @@ export function CustomerContextCard({ session }: CustomerContextCardProps) {
   const meta = getCustomerMockMeta(session.customerId);
 
   return (
-    <div className="glass-card p-6 border border-card-border space-y-6">
+    <div className="glass-card p-5 border border-card-border space-y-5 min-w-0">
       {/* Header Profile Section */}
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary border border-primary/20">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 shrink-0 rounded-full bg-primary/20 flex items-center justify-center text-primary border border-primary/20">
             <User className="w-5 h-5" />
           </div>
-          <div>
-            <h3 className="text-base font-bold text-white leading-tight">
+          <div className="min-w-0">
+            <h3 className="text-base font-bold text-white leading-tight truncate">
               {session.customerName}
             </h3>
-            <p className="text-xs text-muted flex items-center gap-1 mt-0.5">
-              <Mail className="w-3.5 h-3.5" />
-              {meta.email}
+            <p className="text-xs text-muted flex items-center gap-1 mt-0.5 min-w-0" title={meta.email}>
+              <Mail className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{meta.email}</span>
             </p>
           </div>
         </div>
-        <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold tracking-wider rounded-md border ${meta.statusColor}`}>
+        <span className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold tracking-wider rounded-md border ${meta.statusColor}`}>
           <Award className="w-3.5 h-3.5" />
           {meta.tier}
         </span>
@@ -106,7 +106,7 @@ export function CustomerContextCard({ session }: CustomerContextCardProps) {
             <div key={idx} className="relative space-y-0.5">
               {/* Dot marker */}
               <div className="absolute -left-[15px] top-1.5 w-2 h-2 rounded-full bg-primary/75 border border-background shadow-glow" />
-              <p className="text-xs font-medium text-white-90 bg-transparent pl-1.5">
+              <p className="text-xs font-medium text-white/90 bg-transparent pl-1.5">
                 {item.event}
               </p>
               <span className="text-[10px] text-muted-foreground pl-1.5 block">

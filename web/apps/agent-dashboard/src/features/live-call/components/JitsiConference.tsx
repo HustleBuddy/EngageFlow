@@ -99,6 +99,9 @@ export function JitsiConference({ roomName, displayName, onLeave }: JitsiConfere
       startWithAudioMuted: false,
       startWithVideoMuted: false,
       showToolbar: true,
+      // Mic / camera / hangup live in our own control bar below the frame;
+      // keep only the extra Jitsi tools so buttons are not duplicated.
+      toolbarButtons: ['desktop', 'tileview', 'fullscreen', 'chat', 'settings'],
     },
     onEvent: (event) => {
       switch (event.type) {
@@ -129,9 +132,9 @@ export function JitsiConference({ roomName, displayName, onLeave }: JitsiConfere
   };
 
   return (
-    <div className="flex flex-col w-full h-full min-h-[420px] rounded-xl overflow-hidden border border-card-border bg-black/40">
+    <div className="flex flex-col w-full h-full min-h-[360px] rounded-xl overflow-hidden border border-card-border bg-black">
       {/* Conference frame element */}
-      <div className="relative flex-1 w-full bg-surface">
+      <div className="relative flex-1 min-h-0 w-full bg-black">
         {isLoadingCredentials && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface/90 backdrop-blur-md z-10">
             <RefreshCw className="w-8 h-8 text-primary animate-spin" />
@@ -183,11 +186,11 @@ export function JitsiConference({ roomName, displayName, onLeave }: JitsiConfere
           </div>
         )}
 
-        <div id={JITSI_CONTAINER_ID} className="w-full h-full" style={{ minHeight: '340px' }} />
+        <div id={JITSI_CONTAINER_ID} className="absolute inset-0 [&>iframe]:block [&>iframe]:w-full [&>iframe]:h-full" />
       </div>
 
       {/* Controller layer */}
-      <div className="p-4 bg-card/90 border-t border-card-border flex items-center justify-center gap-4">
+      <div className="shrink-0 px-4 py-3 bg-card/90 border-t border-card-border flex items-center justify-center gap-4">
         <button
           onClick={toggleAudio}
           disabled={connectionState !== 'CONNECTED'}

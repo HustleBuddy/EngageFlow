@@ -107,7 +107,7 @@ describe('Jitsi Call Feature', () => {
       expect(mockInitialize).toHaveBeenCalledWith(
         'engageflow-jitsi-container',
         mockJoinInfo,
-        { startWithVideoMuted: true }
+        { startWithVideoMuted: true, toolbarButtons: [], showToolbar: false }
       );
       expect(mockOnEvent).toHaveBeenCalled();
 

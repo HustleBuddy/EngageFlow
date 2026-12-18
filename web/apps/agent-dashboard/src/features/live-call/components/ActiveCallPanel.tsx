@@ -35,14 +35,16 @@ export function ActiveCallPanel() {
 
   // Active call duration timer tracker
   useEffect(() => {
-    if (activeSession?.status !== 'ACTIVE' || !hasJoinedCall) return;
+    // Count while the agent is in the media room, whatever the backend status
+    // string is (ACTIVE / ASSIGNED ...), until the session is closed.
+    if (!hasJoinedCall || !activeSession || activeSession.status === 'COMPLETED') return;
 
     const interval = setInterval(() => {
       setCallDuration((prev) => prev + 1);
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [activeSession?.status, hasJoinedCall]);
+  }, [activeSession, hasJoinedCall]);
 
   const formatTimer = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -98,7 +100,7 @@ export function ActiveCallPanel() {
               <div className="space-y-1.5">
                 <h3 className="text-lg font-bold text-white">Compliance Intake Verified</h3>
                 <p className="text-xs text-muted max-w-sm">
-                   Sarah Jenkins has granted full compliance consent for live call recording and RAG Copilot analytics assistance.
+                   {activeSession.customerName} has granted full compliance consent for live call recording and RAG Copilot analytics assistance.
                 </p>
               </div>
 
@@ -125,9 +127,9 @@ export function ActiveCallPanel() {
 
   // 3. Media Streaming State: Agent has loaded the Jitsi call interface
   return (
-    <div className="flex-1 flex flex-col p-6 overflow-hidden bg-background h-full">
+    <div className="flex-1 flex flex-col p-5 min-h-0 bg-background">
       {/* Active Header Section */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-4 shrink-0">
         <div>
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <span>Video Room Workspace</span>
@@ -161,8 +163,8 @@ export function ActiveCallPanel() {
       </div>
 
       {/* Main Multi-Column Conference Area */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 overflow-hidden">
-        <div className="lg:col-span-2 flex flex-col overflow-hidden h-full">
+      <div className="flex-1 min-h-[380px] grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_320px] gap-5">
+        <div className="flex flex-col min-h-[380px] min-w-0">
           <JitsiConference
             roomName={activeSession.jitsiRoomName || `engageflow-${activeSession.id}`}
             displayName={activeSession.customerName}
@@ -170,7 +172,7 @@ export function ActiveCallPanel() {
           />
         </div>
 
-        <div className="overflow-y-auto h-full pr-1">
+        <div className="min-w-0 2xl:overflow-y-auto 2xl:pe-1">
           <CustomerContextCard session={activeSession} />
         </div>
       </div>

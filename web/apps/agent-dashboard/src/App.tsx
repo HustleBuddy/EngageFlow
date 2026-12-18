@@ -176,7 +176,7 @@ export default function App() {
             </AgentErrorBoundary>
           </div>
           
-          <div className="h-[250px] border-t border-card-border p-4 bg-surface/10">
+          <div className="h-[220px] shrink-0 border-t border-card-border p-4 bg-surface/10">
             <AgentErrorBoundary feature="STT-transcripts">
               <TranscriptPanel />
             </AgentErrorBoundary>
