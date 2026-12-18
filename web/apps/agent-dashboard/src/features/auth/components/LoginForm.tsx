@@ -27,26 +27,62 @@ export function LoginForm() {
     }
 
     try {
-      // Simulate API network latency
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      const gatewayUrl = import.meta.env.VITE_API_URL || '';
+      const response = await fetch(`${gatewayUrl}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          username: email.trim(),
+          password,
+          tenantId: tenantId.trim(),
+        }),
+      });
 
-      // Simple mock authentication flow
-      if (password.length < 4) {
-        throw new Error('Invalid credentials. Password must be at least 4 characters.');
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.token) {
+        const apiMessage =
+          payload?.error?.message ||
+          payload?.message ||
+          `Authentication failed (HTTP ${response.status}).`;
+        throw new Error(apiMessage);
       }
 
-      const mockAgent = {
-        agentId: 'a102bcde-1234-5678-abcd-1234567890ab',
-        agentName: email.split('@')[0].toUpperCase(),
-        email,
-        role: 'AGENT',
-        tenantId,
-        token: 'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJjdXN0b21lciIsInRlbmFudElkIjoiOGQwOTM4ZjAtOWUzMy00ZmQ1LWI3NDItMGVjYjc1ZmQ4NTM4Iiwicm9sZXMiOlsiQ1VTVE9NRVIiXSwiaWF0IjoxNzc5OTcyNzk5LCJleHAiOjQ5MzM1NzI3OTl9.2jh7hGDk8UcIJwW3v2Y7b7YAQCt_GnhoE0MykBTmV1ThP4htz8-YcD31aIyLu7UH9oAk5U7WtdaSWVqyQiT1qg',
+      let resolvedUsername = email.trim();
+      let resolvedRole = 'AGENT';
+      let resolvedTenantId = tenantId.trim();
+
+      const meResponse = await fetch(`${gatewayUrl}/api/v1/auth/me`, {
+        headers: {
+          'Authorization': `Bearer ${payload.token}`,
+          'Accept': 'application/json',
+        },
+      }).catch(() => null);
+
+      if (meResponse?.ok) {
+        const meData = await meResponse.json().catch(() => null);
+        if (meData?.username) resolvedUsername = meData.username;
+        if (meData?.role) resolvedRole = meData.role;
+        if (meData?.tenantId) resolvedTenantId = meData.tenantId;
+      }
+
+      const authenticatedAgent = {
+        agentId: resolvedUsername,
+        agentName: resolvedUsername.split('@')[0].toUpperCase(),
+        email: email.trim(),
+        role: resolvedRole,
+        tenantId: resolvedTenantId,
+        token: payload.token as string,
       };
 
-      setAuth(mockAgent);
-      logger.info('Agent authentication successful', { agentId: mockAgent.agentId, tenantId });
-      tracker.track('agent_dashboard_loaded', { agentId: mockAgent.agentId });
+      setAuth(authenticatedAgent);
+      logger.info('Agent authentication successful', {
+        agentId: authenticatedAgent.agentId,
+        tenantId: resolvedTenantId,
+      });
+      tracker.track('agent_dashboard_loaded', { agentId: authenticatedAgent.agentId });
 
     } catch (err: any) {
       const msg = err instanceof Error ? err.message : 'An unexpected login error occurred.';
@@ -109,7 +145,7 @@ export function LoginForm() {
           {/* Email Input */}
           <div className="space-y-2">
             <label htmlFor="agent-email" className="text-xs font-semibold tracking-wider uppercase text-muted">
-              Agent Email
+              Agent Username / Email
             </label>
             <div className="relative">
               <span className="absolute inset-y-0 start-0 flex items-center ps-3 text-muted-foreground" aria-hidden="true">
@@ -117,7 +153,7 @@ export function LoginForm() {
               </span>
               <input
                 id="agent-email"
-                type="email"
+                type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="agent@company.com"

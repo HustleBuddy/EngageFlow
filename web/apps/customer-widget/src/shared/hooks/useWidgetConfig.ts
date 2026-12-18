@@ -40,14 +40,23 @@ const DEV_DEFAULTS: WidgetInitConfig = {
   wsBaseUrl: import.meta.env.VITE_WS_URL ?? 'ws://localhost:8080/ws',
   entryPoint: 'WEB_WIDGET',
   customerDisplayName: 'Customer',
-  entryToken: 'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJjdXN0b21lciIsInRlbmFudElkIjoiOGQwOTM4ZjAtOWUzMy00ZmQ1LWI3NDItMGVjYjc1ZmQ4NTM4Iiwicm9sZXMiOlsiQ1VTVE9NRVIiXSwiaWF0IjoxNzc5OTcyNzk5LCJleHAiOjQ5MzM1NzI3OTl9.2jh7hGDk8UcIJwW3v2Y7b7YAQCt_GnhoE0MykBTmV1ThP4htz8-YcD31aIyLu7UH9oAk5U7WtdaSWVqyQiT1qg',
+  entryToken: import.meta.env.DEV
+    ? 'eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJjdXN0b21lciIsInRlbmFudElkIjoiOGQwOTM4ZjAtOWUzMy00ZmQ1LWI3NDItMGVjYjc1ZmQ4NTM4Iiwicm9sZXMiOlsiQ1VTVE9NRVIiXSwiaWF0IjoxNzc5OTcyNzk5LCJleHAiOjQ5MzM1NzI3OTl9.2jh7hGDk8UcIJwW3v2Y7b7YAQCt_GnhoE0MykBTmV1ThP4htz8-YcD31aIyLu7UH9oAk5U7WtdaSWVqyQiT1qg'
+    : undefined,
 };
 
 /**
- * Read widget configuration from the DOM or global variable.
- * Falls back to development defaults in local environment.
+ * Read widget configuration from the DOM, URL query params, or global variable.
+ * Falls back to defaults in local environment.
  */
 function readConfig(): WidgetInitConfig {
+  const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const queryTenantId = params?.get('tenantId') ?? undefined;
+  const queryEntryToken = params?.get('entryToken') ?? undefined;
+  const queryApiBaseUrl = params?.get('apiBaseUrl') ?? undefined;
+  const queryWsBaseUrl = params?.get('wsBaseUrl') ?? undefined;
+  const queryCustomerName = params?.get('customerName') ?? undefined;
+
   // Priority 1: Global config object
   if (window.__ENGAGEFLOW_CONFIG__) {
     return {
@@ -68,15 +77,27 @@ function readConfig(): WidgetInitConfig {
       return {
         tenantId,
         apiBaseUrl,
-        entryToken,
-        wsBaseUrl: wsBaseUrl ?? DEV_DEFAULTS.wsBaseUrl,
+        entryToken: entryToken ?? queryEntryToken,
+        wsBaseUrl: wsBaseUrl ?? queryWsBaseUrl ?? DEV_DEFAULTS.wsBaseUrl,
         entryPoint: 'WEB_WIDGET',
-        customerDisplayName: root.dataset['customerName'] ?? 'Customer',
+        customerDisplayName: root.dataset['customerName'] ?? queryCustomerName ?? 'Customer',
       };
     }
   }
 
-  // Fallback: development defaults
+  // Priority 3: URL query parameters + defaults
+  if (queryTenantId || queryEntryToken || queryApiBaseUrl || queryWsBaseUrl || queryCustomerName) {
+    return {
+      ...DEV_DEFAULTS,
+      tenantId: queryTenantId ?? DEV_DEFAULTS.tenantId,
+      apiBaseUrl: queryApiBaseUrl ?? DEV_DEFAULTS.apiBaseUrl,
+      wsBaseUrl: queryWsBaseUrl ?? DEV_DEFAULTS.wsBaseUrl,
+      entryToken: queryEntryToken ?? DEV_DEFAULTS.entryToken,
+      customerDisplayName: queryCustomerName ?? DEV_DEFAULTS.customerDisplayName,
+    };
+  }
+
+  // Fallback: defaults
   return DEV_DEFAULTS;
 }
 
