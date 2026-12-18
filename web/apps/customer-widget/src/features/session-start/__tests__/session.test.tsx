@@ -1,6 +1,8 @@
 import { render, screen, fireEvent, renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ApiClient } from 'api-client';
+import { clearAuth, getAuth, initializeAuth } from 'auth';
+import { ensureCustomerToken } from '../api/session.api';
 import { useSessionStore } from '../state/session.store';
 import { useCreateSession } from '../hooks/useCreateSession';
 import { useSession } from '../hooks/useSession';
@@ -34,6 +36,7 @@ describe('Session Start Feature', () => {
     });
     useSessionStore.getState().reset();
     useConsentStore.getState().revokeConsent();
+    clearAuth();
   });
 
   describe('useSessionStore', () => {
@@ -228,6 +231,31 @@ describe('Session Start Feature', () => {
           expect.any(Object) // options parameter containing headers/idempotency
         );
       });
+    });
+
+    it('provisions guest customer token when initialized without entryToken', async () => {
+      initializeAuth({
+        tenantId: '8d0938f0-9e33-4fd5-b742-0ecb75fd8538',
+        apiBaseUrl: '',
+        wsBaseUrl: 'ws://localhost:8080/ws',
+      });
+      vi.mocked(mockClient.post)
+        .mockResolvedValueOnce({ id: 'guest-id' })
+        .mockResolvedValueOnce({ token: 'real-guest-jwt' });
+
+      await ensureCustomerToken(mockClient);
+
+      expect(mockClient.post).toHaveBeenNthCalledWith(
+        1,
+        '/api/v1/auth/register/customer',
+        expect.objectContaining({ tenantId: '8d0938f0-9e33-4fd5-b742-0ecb75fd8538' }),
+      );
+      expect(mockClient.post).toHaveBeenNthCalledWith(
+        2,
+        '/api/v1/auth/login',
+        expect.objectContaining({ tenantId: '8d0938f0-9e33-4fd5-b742-0ecb75fd8538' }),
+      );
+      expect(getAuth()?.entryToken).toBe('real-guest-jwt');
     });
   });
 });

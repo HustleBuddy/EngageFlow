@@ -8,7 +8,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { ApiClient, isTransientApiError, isApiError } from 'api-client';
 import { createIdempotencyKey } from '@/shared/utils/idempotency';
-import { createSession } from '../api/session.api';
+import { createSession, ensureCustomerToken } from '../api/session.api';
 import { useSessionStore } from '../state/session.store';
 import type { CreateSessionRequest } from '../types/session.types';
 
@@ -16,8 +16,10 @@ export function useCreateSession(client: ApiClient) {
   const { setActiveSession, setFlowState, setError } = useSessionStore();
 
   return useMutation({
-    mutationFn: (request: CreateSessionRequest) =>
-      createSession(client, request, createIdempotencyKey()),
+    mutationFn: async (request: CreateSessionRequest) => {
+      await ensureCustomerToken(client);
+      return createSession(client, request, createIdempotencyKey());
+    },
 
     onMutate: () => {
       setFlowState('SESSION_CREATING');
