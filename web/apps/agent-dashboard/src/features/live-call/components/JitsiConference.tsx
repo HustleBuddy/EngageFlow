@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { useJitsiCall, type JitsiJoinInfo } from 'jitsi-adapter';
 import { useAgentStore } from '@/app/store';
 import { logger, tracker } from '@/shared/utils/telemetry';
+import { ensureUuid } from '@/shared/utils/uuid';
 import { Mic, MicOff, Video, VideoOff, PhoneOff, RefreshCw } from 'lucide-react';
 
 const JITSI_CONTAINER_ID = 'agent-jitsi-container';
@@ -50,7 +51,7 @@ export function JitsiConference({ roomName, displayName, onLeave }: JitsiConfere
             'Authorization': `Bearer ${auth.token}`,
           },
           body: JSON.stringify({
-            participantId: auth.agentId,
+            participantId: ensureUuid(auth.agentId),
             role: 'AGENT',
             displayName: displayName || `Agent: ${auth.agentName}`,
           }),

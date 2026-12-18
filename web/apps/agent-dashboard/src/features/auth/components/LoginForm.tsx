@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAgentStore } from '@/app/store';
 import { logger, tracker } from '@/shared/utils/telemetry';
+import { ensureUuid } from '@/shared/utils/uuid';
 import { Lock, Mail, Server, Shield } from 'lucide-react';
 
 export function LoginForm() {
@@ -69,7 +70,7 @@ export function LoginForm() {
       }
 
       const authenticatedAgent = {
-        agentId: resolvedUsername,
+        agentId: ensureUuid(resolvedUsername),
         agentName: resolvedUsername.split('@')[0].toUpperCase(),
         email: email.trim(),
         role: resolvedRole,

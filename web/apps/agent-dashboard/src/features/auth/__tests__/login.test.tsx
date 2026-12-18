@@ -56,6 +56,7 @@ describe('LoginForm Component', () => {
     await waitFor(() => {
       const state = useAgentStore.getState();
       expect(state.auth).not.toBeNull();
+      expect(state.auth?.agentId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
       expect(state.auth?.email).toBe('alice@company.com');
       expect(state.auth?.tenantId).toBe('my-tenant-uuid');
       expect(state.auth?.role).toBe('ADMIN');
